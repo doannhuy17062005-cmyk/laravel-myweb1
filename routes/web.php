@@ -19,8 +19,10 @@ Route::get('/demo3', [DemoController::class, 'index3']);
 Route::get('/demo4/{id}', [DemoController::class, 'index4']); 
 Route::get('/demo5/{id?}', [DemoController::class, 'index5']);
 Route::get('/demo6/{param1}/{param2}', [DemoController::class, 'index6']);
-Route::resource('admin/category', CategoryController::class);
-Route::resource('admin/brand', BrandController::class);
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::resource('categories', CategoryController::class);
+});
+Route::resource('brands', BrandController::class);
 Route::resource('admin/product', ProductController::class);
 Route::resource('admin/user', UserController::class);
 Route::resource('admin/post', PostController::class);
@@ -31,3 +33,9 @@ Route::get('/admin/dashboard', function () {
 
 Route::get('/test1', [ProductController::class, 'test1']);
 Route::get('/test2', [ProductController::class, 'test2']);
+
+Route::prefix('admin')->name('admin.')->group(function () {
+
+    Route::resource('brands', BrandController::class);
+
+});

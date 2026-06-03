@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Http\Controllers\Admin;
-
+use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 
@@ -9,17 +9,28 @@ class CategoryController extends Controller
 {
     public function index()
     {
-        return "Hiển thị danh sách danh mục";
+        $list = DB::table('categories')
+            ->select('cateid', 'catename', 'slug', 'image', 'status')
+            ->where('status', 1)
+            ->orderBy('catename')
+            ->get();
+
+        return view('admin.categories.index', compact('list'));
     }
 
     public function create()
     {
-        return "Hiển thị form thêm danh mục";
+        return view('admin.categories.create');
     }
 
     public function store(Request $request)
     {
-        return "Lưu danh mục mới";
+        DB::table('categories')->insert([
+            'catename' => $request->catename,
+            'slug' => $request->slug
+        ]);
+
+        return redirect()->route('admin.categories.index');
     }
 
     public function show(string $id)
@@ -39,6 +50,8 @@ class CategoryController extends Controller
 
     public function destroy(string $id)
     {
-        return "Xóa danh mục có ID: " . $id;
+        DB::table('categories')->where('cateid', $id)->delete();
+
+        return redirect()->route('admin.categories.index');
     }
 }
