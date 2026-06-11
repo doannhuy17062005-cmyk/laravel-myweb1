@@ -4,15 +4,23 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Models\Post;
 
 class PostController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index($limit = 10)
     {
-        //
+        $list = Post::with([
+            'user:id,fullname'
+        ])
+        ->select('id', 'title', 'slug', 'image', 'userid', 'status')
+        ->orderBy('title')
+        ->paginate($limit);
+
+        return view('admin.posts.index', compact('list'));
     }
 
     /**

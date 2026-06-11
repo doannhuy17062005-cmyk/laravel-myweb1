@@ -1,18 +1,21 @@
 <?php
-
 namespace App\Http\Controllers\Admin;
-
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Models\User;
 
 class UserController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+        public function index($limit = 10)
     {
-        //
+        $list = User::select('id', 'fullname', 'username', 'email', 'phone', 'status')
+            ->orderBy('fullname')
+            ->paginate($limit);
+
+        return view('admin.users.index', compact('list'));
     }
 
     /**
@@ -20,16 +23,26 @@ class UserController extends Controller
      */
     public function create()
     {
-        //
+        return view('admin.users.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
-    {
-        //
-    }
+{
+    User::create([
+        'fullname' => $request->fullname,
+        'username' => $request->username,
+        'email' => $request->email,
+        'password' => $request->password,
+        'phone' => $request->phone,
+        'address' => '',
+        'gender' => 0,
+        'birthday' => now(),
+        'role' => 2,
+        'status' => $request->status
+    ]);
+
+    return redirect()->route('admin.users.index');
+}
 
     /**
      * Display the specified resource.

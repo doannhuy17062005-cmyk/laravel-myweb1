@@ -4,16 +4,15 @@ namespace App\Http\Controllers\Admin;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Models\Category;
 
 class CategoryController extends Controller
 {
-    public function index()
+    public function index($limit = 10)
     {
-        $list = DB::table('categories')
-            ->select('cateid', 'catename', 'slug', 'image', 'status')
-            ->where('status', 1)
+        $list = Category::select('cateid', 'catename', 'slug', 'image', 'status')
             ->orderBy('catename')
-            ->get();
+            ->paginate($limit);
 
         return view('admin.categories.index', compact('list'));
     }
@@ -23,14 +22,15 @@ class CategoryController extends Controller
         return view('admin.categories.create');
     }
 
-    public function store(Request $request)
+   public function store(Request $request)
     {
-        DB::table('categories')->insert([
-            'catename' => $request->catename,
-            'slug' => $request->slug
-        ]);
+    Category::create([
+        'catename' => $request->catename,
+        'slug' => $request->slug,
+        'status' => $request->status
+    ]);
 
-        return redirect()->route('admin.categories.index');
+    return redirect()->route('admin.categories.index');
     }
 
     public function show(string $id)
@@ -40,12 +40,20 @@ class CategoryController extends Controller
 
     public function edit(string $id)
     {
-        return "Hiển thị form sửa danh mục có ID: " . $id;
+        $category = Category::find($id);
+
+        return view('admin.categories.edit', compact('category'));
     }
 
     public function update(Request $request, string $id)
     {
-        return "Cập nhật danh mục có ID: " . $id;
+        Category::where('cateid', $id)->update([
+            'catename' => $request->catename,
+            'slug' => $request->slug,
+            'status' => $request->status
+        ]);
+
+        return redirect()->route('admin.categories.index');
     }
 
     public function destroy(string $id)
