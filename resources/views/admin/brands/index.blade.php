@@ -4,10 +4,16 @@
 
 @section('content')
 <h2 class="mb-3">DANH SÁCH THƯƠNG HIỆU</h2>
-
 <a href="{{ route('admin.brands.create') }}" class="btn btn-success mb-3">
     + Thêm mới
 </a>
+
+@if(session('success'))
+    <div class="alert alert-success">
+        {{ session('success') }}
+    </div>
+@endif
+
 
 <table class="table table-bordered table-hover table-striped">
 
@@ -19,6 +25,7 @@
             <th>Tên thương hiệu</th>
             <th>Slug</th>
             <th>Trạng thái</th>
+            <th>Chức năng</th>
         </tr>
     </thead>
 
@@ -51,8 +58,12 @@
                     </span>
                 @endif
             </td>
-
-        </tr>
+            <td>
+                <a href="{{ route('admin.brands.edit', $item->id) }}" class="btn btn-warning btn-sm">
+                    <i class="bi bi-pencil-square"></i>
+                </a>
+            </td>
+            </tr>
 
     @endforeach
 

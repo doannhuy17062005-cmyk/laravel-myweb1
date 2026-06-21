@@ -1,18 +1,24 @@
 <?php
 
 namespace App\Http\Controllers\Admin;
+
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Category;
-
 class CategoryController extends Controller
 {
     public function index($limit = 10)
     {
-        $list = Category::select('cateid', 'catename', 'slug', 'image', 'status')
-            ->orderBy('catename')
-            ->paginate($limit);
+        $list = Category::select(
+            'cateid',
+            'catename',
+            'slug',
+            'image',
+            'status'
+        )
+        ->orderBy('catename')
+        ->paginate($limit);
 
         return view('admin.categories.index', compact('list'));
     }
@@ -47,13 +53,29 @@ class CategoryController extends Controller
 
     public function update(Request $request, string $id)
     {
-        Category::where('cateid', $id)->update([
-            'catename' => $request->catename,
-            'slug' => $request->slug,
-            'status' => $request->status
-        ]);
+        try {
+            $category = Category::find($id);
 
-        return redirect()->route('admin.categories.index');
+            if (!$category) {
+                return redirect()
+                    ->route('admin.categories.index')
+                    ->with('error', 'Loại sản phẩm không tồn tại');
+            }
+
+            $category->update([
+                'catename' => $request->catename,
+                'slug' => $request->slug,
+                'status' => $request->status,
+            ]);
+
+            return redirect()
+                ->route('admin.categories.index')
+                ->with('success', 'Cập nhật loại sản phẩm thành công');
+        } catch (\Exception $e) {
+            return back()
+                ->withInput()
+                ->with('error', $e->getMessage());
+        }
     }
 
     public function destroy(string $id)

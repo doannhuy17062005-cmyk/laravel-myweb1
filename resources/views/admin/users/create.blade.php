@@ -1,7 +1,11 @@
 @extends('admin.layouts.admin')
 
 @section('title', 'Thêm người dùng')
-
+@if(session('error'))
+    <div class="alert alert-danger">
+        {{ session('error') }}
+    </div>
+@endif
 @section('content')
 <h2 class="mb-3">THÊM NGƯỜI DÙNG</h2>
 

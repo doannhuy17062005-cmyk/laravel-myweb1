@@ -3,6 +3,11 @@
 @section('title', 'Loại sản phẩm')
 
 @section('content')
+@if(session('success'))
+    <div class="alert alert-success">
+        {{ session('success') }}
+    </div>
+@endif
 <h2 class="mb-3">DANH SÁCH LOẠI SẢN PHẨM</h2>
 
 <a href="{{ route('admin.categories.create') }}" class="btn btn-success mb-3">

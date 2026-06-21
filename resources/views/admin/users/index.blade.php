@@ -4,10 +4,15 @@
 
 @section('content')
 <h2 class="mb-3">DANH SÁCH NGƯỜI DÙNG</h2>
-
 <a href="{{ route('admin.users.create') }}" class="btn btn-success mb-3">
     + Thêm mới
 </a>
+
+@if(session('success'))
+    <div class="alert alert-success">
+        {{ session('success') }}
+    </div>
+@endif
 
 <table class="table table-bordered table-hover table-striped">
     <thead class="table-dark">
@@ -20,6 +25,7 @@
             <th>Email</th>
             <th>Số điện thoại</th>
             <th>Trạng thái</th>
+            <th>Chức năng</th>
         </tr>
     </thead>
 
@@ -48,6 +54,11 @@
                 @else
                     <span class="badge bg-danger">Ẩn</span>
                 @endif
+            </td>
+            <td>
+                <a href="{{ route('admin.users.edit', $item->id) }}" class="btn btn-warning btn-sm">
+                    <i class="bi bi-pencil-square"></i>
+                </a>
             </td>
         </tr>
         @endforeach
