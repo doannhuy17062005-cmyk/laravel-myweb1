@@ -3,48 +3,91 @@
 @section('title', 'Sửa loại sản phẩm')
 
 @section('content')
-<h2 class="mb-3">SỬA LOẠI SẢN PHẨM</h2>
+<div class="border rounded bg-white p-4 shadow-sm">
+    <h3 class="mb-4">Sửa loại sản phẩm</h3>
 
-@if(session('error'))
-    <div class="alert alert-danger">
-        {{ session('error') }}
-    </div>
-@endif
+    {{-- Hiển thị tất cả lỗi validation --}}
+    @if ($errors->any())
+        <div class="alert alert-danger">
+            <ul class="mb-0">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
-<form action="{{ route('admin.categories.update', $category->cateid) }}" method="POST">
-    @csrf
-    @method('PUT')
+    {{-- Hiển thị lỗi từ session flash --}}
+    @if(session('error'))
+        <div class="alert alert-danger">
+            {{ session('error') }}
+        </div>
+    @endif
 
-    <div class="mb-3">
-        <label class="form-label">Tên loại sản phẩm</label>
-        <input type="text" id="catename" name="catename" class="form-control"
-               value="{{ old('catename', $category->catename) }}" required>
-    </div>
+    <form action="{{ route('admin.categories.update', $category->cateid) }}" method="POST">
+        @csrf
+        @method('PUT')
 
-    <div class="mb-3">
-        <label class="form-label">Slug</label>
-        <input type="text" id="slug" name="slug" class="form-control"
-               value="{{ old('slug', $category->slug) }}" required>
-    </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label class="form-label">Tên loại sản phẩm</label>
+                    <input type="text" id="catename" name="catename" class="form-control"
+                           value="{{ old('catename', $category->catename) }}">
 
-    <div class="mb-3">
-        <label class="form-label d-block">Trạng thái</label>
+                    @error('catename')
+                        <span class="text-danger">
+                            {{ $message }}
+                        </span>
+                    @enderror
+                </div>
 
-        <input type="radio" class="btn-check" name="status" id="active" value="1"
-            {{ old('status', $category->status) == 1 ? 'checked' : '' }}>
-        <label class="btn btn-outline-success" for="active">Hiển thị</label>
+                <div class="mb-3">
+                    <label class="form-label">Slug</label>
+                    <input type="text" id="slug" name="slug" class="form-control"
+                           value="{{ old('slug', $category->slug) }}">
 
-        <input type="radio" class="btn-check" name="status" id="inactive" value="0"
-            {{ old('status', $category->status) == 0 ? 'checked' : '' }}>
-        <label class="btn btn-outline-danger" for="inactive">Ẩn</label>
-    </div>
+                    @error('slug')
+                        <span class="text-danger">
+                            {{ $message }}
+                        </span>
+                    @enderror
+                </div>
+            </div>
 
-    <button type="submit" class="btn btn-primary">Cập nhật</button>
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label class="form-label d-block">Trạng thái</label>
 
-    <a href="{{ route('admin.categories.index') }}" class="btn btn-secondary">
-        Quay lại
-    </a>
-</form>
+                    <input type="radio" class="btn-check" name="status" id="active" value="1"
+                        {{ old('status', $category->status) == 1 ? 'checked' : '' }}>
+                    <label class="btn btn-outline-success" for="active">Hiển thị</label>
+
+                    <input type="radio" class="btn-check" name="status" id="inactive" value="0"
+                        {{ old('status', $category->status) == 0 ? 'checked' : '' }}>
+                    <label class="btn btn-outline-danger" for="inactive">Ẩn</label>
+
+                    @error('status')
+                        <span class="text-danger">
+                            {{ $message }}
+                        </span>
+                    @enderror
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Mô tả sản phẩm</label>
+                    <textarea name="description" rows="4" class="form-control">{{ old('description') }}</textarea>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Cập nhật</button>
+
+        <a href="{{ route('admin.categories.index') }}" class="btn btn-secondary">
+            Quay lại
+        </a>
+    </form>
+</div>
 
 <script>
     document.getElementById('catename').addEventListener('keyup', function () {
