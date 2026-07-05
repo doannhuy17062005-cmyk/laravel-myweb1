@@ -5,10 +5,20 @@
 @section('content')
 <h2 class="mb-3">SỬA THƯƠNG HIỆU</h2>
 
+@if ($errors->any())
+<div class="alert alert-danger">
+    <ul class="mb-0">
+        @foreach ($errors->all() as $error)
+        <li>{{ $error }}</li>
+        @endforeach
+    </ul>
+</div>
+@endif
+
 @if(session('error'))
-    <div class="alert alert-danger">
-        {{ session('error') }}
-    </div>
+<div class="alert alert-danger">
+    {{ session('error') }}
+</div>
 @endif
 
 <form action="{{ route('admin.brands.update', $brand->id) }}" method="POST">
@@ -18,13 +28,19 @@
     <div class="mb-3">
         <label class="form-label">Tên thương hiệu</label>
         <input type="text" id="brandname" name="brandname" class="form-control"
-               value="{{ old('brandname', $brand->brandname) }}" required>
+            value="{{ old('brandname', $brand->brandname) }}">
+        @error('brandname')
+        <span class="text-danger">{{ $message }}</span>
+        @enderror
     </div>
 
     <div class="mb-3">
         <label class="form-label">Slug</label>
         <input type="text" id="slug" name="slug" class="form-control"
-               value="{{ old('slug', $brand->slug) }}" required>
+            value="{{ old('slug', $brand->slug) }}">
+        @error('slug')
+        <span class="text-danger">{{ $message }}</span>
+        @enderror
     </div>
 
     <div class="mb-3">
@@ -37,6 +53,10 @@
         <input type="radio" class="btn-check" name="status" id="inactive" value="0"
             {{ old('status', $brand->status) == 0 ? 'checked' : '' }}>
         <label class="btn btn-outline-danger" for="inactive">Ẩn</label>
+
+        @error('status')
+        <span class="text-danger">{{ $message }}</span>
+        @enderror
     </div>
 
     <button type="submit" class="btn btn-primary">Cập nhật</button>
@@ -47,7 +67,7 @@
 </form>
 
 <script>
-    document.getElementById('brandname').addEventListener('keyup', function () {
+    document.getElementById('brandname').addEventListener('keyup', function() {
         let text = this.value;
 
         text = text.toLowerCase()

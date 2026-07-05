@@ -9,9 +9,9 @@
 </a>
 
 @if(session('success'))
-    <div class="alert alert-success">
-        {{ session('success') }}
-    </div>
+<div class="alert alert-success">
+    {{ session('success') }}
+</div>
 @endif
 
 <table class="table table-bordered table-hover table-striped">
@@ -50,15 +50,28 @@
 
             <td>
                 @if($item->status == 1)
-                    <span class="badge bg-success">Hiển thị</span>
+                <span class="badge bg-success">Hiển thị</span>
                 @else
-                    <span class="badge bg-danger">Ẩn</span>
+                <span class="badge bg-danger">Ẩn</span>
                 @endif
             </td>
             <td>
                 <a href="{{ route('admin.users.edit', $item->id) }}" class="btn btn-warning btn-sm">
                     <i class="bi bi-pencil-square"></i>
                 </a>
+
+                <form action="{{ route('admin.users.destroy', $item->id) }}"
+                    method="POST"
+                    style="display:inline-block">
+                    @csrf
+                    @method('DELETE')
+
+                    <button type="submit"
+                        class="btn btn-danger btn-sm"
+                        onclick="return confirm('Bạn có chắc muốn xóa người dùng này không?')">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </form>
             </td>
         </tr>
         @endforeach

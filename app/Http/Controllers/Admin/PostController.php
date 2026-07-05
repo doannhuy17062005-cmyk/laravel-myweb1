@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Post;
+use App\Http\Requests\Admin\PostRequest;
 
 use App\Models\User;
 
@@ -18,16 +19,16 @@ class PostController extends Controller
         $list = Post::with([
             'user:id,fullname'
         ])
-        ->select(
-            'id',
-            'title',
-            'slug',
-            'image',
-            'userid',
-            'status'
-        )
-        ->orderBy('title')
-        ->paginate($limit);
+            ->select(
+                'id',
+                'title',
+                'slug',
+                'image',
+                'userid',
+                'status'
+            )
+            ->orderBy('title')
+            ->paginate($limit);
 
         return view('admin.posts.index', compact('list'));
     }
@@ -43,7 +44,7 @@ class PostController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(PostRequest $request)
     {
         try {
             Post::create([
@@ -85,7 +86,7 @@ class PostController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(PostRequest $request, string $id)
     {
         try {
             $post = Post::find($id);
@@ -112,6 +113,18 @@ class PostController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        $post = Post::find($id);
+
+        if (!$post) {
+            return redirect()
+                ->route('admin.posts.index')
+                ->with('error', 'Bài viết không tồn tại');
+        }
+
+        $post->delete();
+
+        return redirect()
+            ->route('admin.posts.index')
+            ->with('success', 'Xóa bài viết thành công');
     }
 }

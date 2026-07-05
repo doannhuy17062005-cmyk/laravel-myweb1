@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\Product;
 use App\Models\Category;
 use App\Models\Brand;
+use App\Http\Requests\Admin\ProductRequest;
 
 
 class ProductController extends Controller
@@ -40,7 +41,7 @@ public function index($limit = 10)
         return view('admin.products.create', compact('categories', 'brands'));
     }
 
-    public function store(Request $request)
+    public function store(ProductRequest $request)
         {
             try {
                 Product::create([
@@ -77,7 +78,7 @@ public function index($limit = 10)
         return view('admin.products.edit', compact('product', 'categories', 'brands'));
     }
 
-    public function update(Request $request, string $id)
+public function update(ProductRequest $request, string $id)
     {
         try {
 

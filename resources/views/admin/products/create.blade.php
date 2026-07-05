@@ -1,16 +1,27 @@
 @extends('admin.layouts.admin')
 
-@section('title', 'Loại Sản phẩm')
+@section('title', 'Thêm sản phẩm')
 
 @section('content')
 <div class="border rounded bg-white p-4 shadow-sm">
     <h3 class="mb-4">Thêm sản phẩm</h3>
 
+    {{-- Hiển thị tất cả lỗi Validation --}}
+    @if ($errors->any())
+    <div class="alert alert-danger">
+        <ul class="mb-0">
+            @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+    @endif
+
     {{-- Hiển thị lỗi từ session flash --}}
-    @if(session('error'))
-        <div class="alert alert-danger">
-            {{ session('error') }}
-        </div>
+    @if (session('error'))
+    <div class="alert alert-danger">
+        {{ session('error') }}
+    </div>
     @endif
 
     <form action="{{ route('admin.products.store') }}" method="POST">
@@ -20,14 +31,22 @@
             <div class="col-md-6">
                 <div class="mb-3">
                     <label class="form-label">Tên sản phẩm</label>
-                        <input type="text" id="productname" name="productname" class="form-control"
-                             value="{{ old('productname') }}" required>
-                             </div>
+                    <input type="text" id="productname" name="productname" class="form-control"
+                        value="{{ old('productname') }}">
+
+                    @error('productname')
+                    <span class="text-danger">{{ $message }}</span>
+                    @enderror
+                </div>
 
                 <div class="mb-3">
                     <label class="form-label">Slug</label>
                     <input type="text" id="slug" name="slug" class="form-control"
-                      value="{{ old('slug') }}" required>
+                        value="{{ old('slug') }}">
+
+                    @error('slug')
+                    <span class="text-danger">{{ $message }}</span>
+                    @enderror
                 </div>
 
                 <div class="mb-3">
@@ -35,12 +54,16 @@
                     <select name="cateid" class="form-select">
                         <option value="">-- Chọn loại sản phẩm --</option>
                         @foreach($categories as $category)
-                            <option value="{{ $category->cateid }}"
-                                {{ old('cateid') == $category->cateid ? 'selected' : '' }}>
-                                {{ $category->catename }}
-                            </option>
+                        <option value="{{ $category->cateid }}"
+                            {{ old('cateid') == $category->cateid ? 'selected' : '' }}>
+                            {{ $category->catename }}
+                        </option>
                         @endforeach
                     </select>
+
+                    @error('cateid')
+                    <span class="text-danger">{{ $message }}</span>
+                    @enderror
                 </div>
 
                 <div class="mb-3">
@@ -48,12 +71,16 @@
                     <select name="brandid" class="form-select">
                         <option value="">-- Chọn thương hiệu --</option>
                         @foreach($brands as $brand)
-                            <option value="{{ $brand->id }}"
-                                {{ old('brandid') == $brand->id ? 'selected' : '' }}>
-                                {{ $brand->brandname }}
-                            </option>
+                        <option value="{{ $brand->id }}"
+                            {{ old('brandid') == $brand->id ? 'selected' : '' }}>
+                            {{ $brand->brandname }}
+                        </option>
                         @endforeach
                     </select>
+
+                    @error('brandid')
+                    <span class="text-danger">{{ $message }}</span>
+                    @enderror
                 </div>
             </div>
 
@@ -61,25 +88,33 @@
                 <div class="mb-3">
                     <label class="form-label">Giá</label>
                     <input type="number" name="price" class="form-control"
-                           value="{{ old('price') }}" required>
+                        value="{{ old('price') }}">
+
+                    @error('price')
+                    <span class="text-danger">{{ $message }}</span>
+                    @enderror
                 </div>
 
                 <div class="mb-3">
                     <label class="form-label">Giá khuyến mãi</label>
                     <input type="number" name="pricediscount" class="form-control"
-                           value="{{ old('pricediscount', 0) }}">
+                        value="{{ old('pricediscount') }}">
                 </div>
 
                 <div class="mb-3">
                     <label class="form-label d-block">Trạng thái</label>
 
                     <input type="radio" class="btn-check" name="status" id="active" value="1"
-                        {{ old('status', 1) == 1 ? 'checked' : '' }}>
+                        {{ old('status') == '1' ? 'checked' : '' }}>
                     <label class="btn btn-outline-success" for="active">Hiển thị</label>
 
                     <input type="radio" class="btn-check" name="status" id="inactive" value="0"
-                        {{ old('status', 1) == 0 ? 'checked' : '' }}>
+                        {{ old('status') == '0' ? 'checked' : '' }}>
                     <label class="btn btn-outline-danger" for="inactive">Ẩn</label>
+
+                    @error('status')
+                    <span class="text-danger">{{ $message }}</span>
+                    @enderror
                 </div>
 
                 <div class="mb-3">
@@ -89,17 +124,16 @@
             </div>
         </div>
 
-        <button type="submit" class="btn btn-primary">
-            Lưu sản phẩm
-        </button>
+        <button type="submit" class="btn btn-primary">Lưu sản phẩm</button>
 
         <a href="{{ route('admin.products.index') }}" class="btn btn-secondary">
             Quay lại
         </a>
     </form>
 </div>
+
 <script>
-    document.getElementById('productname').addEventListener('keyup', function () {
+    document.getElementById('productname').addEventListener('keyup', function() {
         let text = this.value;
 
         text = text.toLowerCase()

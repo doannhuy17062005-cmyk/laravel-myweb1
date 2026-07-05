@@ -9,9 +9,9 @@
 </a>
 
 @if(session('success'))
-    <div class="alert alert-success">
-        {{ session('success') }}
-    </div>
+<div class="alert alert-success">
+    {{ session('success') }}
+</div>
 @endif
 
 
@@ -31,7 +31,7 @@
 
     <tbody>
 
-    @foreach($list as $item)
+        @foreach($list as $item)
 
         <tr>
             <td>{{ $loop->iteration }}</td>
@@ -39,7 +39,7 @@
             <td>{{ $item->id }}</td>
 
             <td>
-            <img src="{{ asset('images/default.png') }}" width="60">
+                <img src="{{ asset('images/default.png') }}" width="60">
             </td>
 
             <td>{{ $item->brandname }}</td>
@@ -49,23 +49,36 @@
 
             <td>
                 @if($item->status == 1)
-                    <span class="badge bg-success">
-                        Hiển thị
-                    </span>
+                <span class="badge bg-success">
+                    Hiển thị
+                </span>
                 @else
-                    <span class="badge bg-danger">
-                        Ẩn
-                    </span>
+                <span class="badge bg-danger">
+                    Ẩn
+                </span>
                 @endif
             </td>
             <td>
                 <a href="{{ route('admin.brands.edit', $item->id) }}" class="btn btn-warning btn-sm">
                     <i class="bi bi-pencil-square"></i>
                 </a>
-            </td>
-            </tr>
 
-    @endforeach
+                <form action="{{ route('admin.brands.destroy', $item->id) }}"
+                    method="POST"
+                    style="display:inline-block">
+                    @csrf
+                    @method('DELETE')
+
+                    <button type="submit"
+                        class="btn btn-danger btn-sm"
+                        onclick="return confirm('Bạn có chắc muốn xóa thương hiệu này không?')">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </form>
+            </td>
+        </tr>
+
+        @endforeach
 
     </tbody>
 

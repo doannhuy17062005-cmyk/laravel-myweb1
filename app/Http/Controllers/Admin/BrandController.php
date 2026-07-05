@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Brand;
-
+use App\Http\Requests\Admin\BrandRequest;
 
 class BrandController extends Controller
 {
@@ -21,8 +21,8 @@ class BrandController extends Controller
             'image',
             'status'
         )
-        ->orderBy('brandname')
-        ->paginate($limit);
+            ->orderBy('brandname')
+            ->paginate($limit);
 
         return view('admin.brands.index', compact('list'));
     }
@@ -35,7 +35,7 @@ class BrandController extends Controller
         return view('admin.brands.create');
     }
 
-    public function store(Request $request)
+    public function store(BrandRequest $request)
     {
         try {
             Brand::create([
@@ -75,7 +75,7 @@ class BrandController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(BrandRequest $request, string $id)
     {
         try {
             $brand = Brand::find($id);
@@ -107,6 +107,18 @@ class BrandController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        $brand = Brand::find($id);
+
+        if (!$brand) {
+            return redirect()
+                ->route('admin.brands.index')
+                ->with('error', 'Thương hiệu không tồn tại');
+        }
+
+        $brand->delete();
+
+        return redirect()
+            ->route('admin.brands.index')
+            ->with('success', 'Xóa thương hiệu thành công');
     }
 }
