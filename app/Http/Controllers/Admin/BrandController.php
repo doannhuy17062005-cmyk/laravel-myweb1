@@ -3,9 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\Brand;
 use App\Http\Requests\Admin\BrandRequest;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Storage;
 
 class BrandController extends Controller
 {
@@ -35,13 +36,33 @@ class BrandController extends Controller
         return view('admin.brands.create');
     }
 
+    /**
+     * Store a newly created resource in storage.
+     */
     public function store(BrandRequest $request)
     {
         try {
+            // Upload hình ảnh nếu có chọn file
+            $fileName = null;
+
+            if ($request->hasFile('img')) {
+                $file = $request->file('img');
+
+                $fileName = Str::slug($request->brandname)
+                    . '-' . time()
+                    . '.' . $file->extension();
+
+                // Lưu ảnh vào storage/app/public/brands
+                $file->storeAs('brands', $fileName, 'public');
+            }
+
+            // Thêm dữ liệu thương hiệu
             Brand::create([
                 'brandname' => $request->brandname,
                 'slug' => $request->slug,
-                'status' => $request->status ?? 1
+                'status' => $request->status,
+                'description' => $request->description,
+                'image' => $fileName,
             ]);
 
             return redirect()
@@ -50,7 +71,7 @@ class BrandController extends Controller
         } catch (\Exception $e) {
             return back()
                 ->withInput()
-                ->with('error', $e->getMessage());
+                ->with('error', 'Thêm thương hiệu thất bại');
         }
     }
 
@@ -67,7 +88,7 @@ class BrandController extends Controller
      */
     public function edit(string $id)
     {
-        $brand = Brand::find($id);
+        $brand = Brand::findOrFail($id);
 
         return view('admin.brands.edit', compact('brand'));
     }
@@ -78,18 +99,36 @@ class BrandController extends Controller
     public function update(BrandRequest $request, string $id)
     {
         try {
-            $brand = Brand::find($id);
+            // Tìm thương hiệu theo id
+            $brand = Brand::findOrFail($id);
 
-            if (!$brand) {
-                return redirect()
-                    ->route('admin.brands.index')
-                    ->with('error', 'Thương hiệu không tồn tại');
+            // Giữ lại hình ảnh cũ
+            $fileName = $brand->image;
+
+            // Nếu có chọn hình ảnh mới
+            if ($request->hasFile('img')) {
+                // Xóa hình ảnh cũ nếu có
+                if ($fileName) {
+                    Storage::disk('public')->delete('brands/' . $brand->image);
+                }
+
+                // Upload hình ảnh mới
+                $file = $request->file('img');
+
+                $fileName = Str::slug($request->brandname)
+                    . '-' . time()
+                    . '.' . $file->extension();
+
+                $file->storeAs('brands', $fileName, 'public');
             }
 
+            // Cập nhật dữ liệu thương hiệu
             $brand->update([
                 'brandname' => $request->brandname,
                 'slug' => $request->slug,
                 'status' => $request->status,
+                'description' => $request->description,
+                'image' => $fileName,
             ]);
 
             return redirect()
@@ -98,7 +137,7 @@ class BrandController extends Controller
         } catch (\Exception $e) {
             return back()
                 ->withInput()
-                ->with('error', $e->getMessage());
+                ->with('error', 'Cập nhật thương hiệu thất bại');
         }
     }
 
@@ -107,18 +146,21 @@ class BrandController extends Controller
      */
     public function destroy(string $id)
     {
-        $brand = Brand::find($id);
+        try {
+            $brand = Brand::findOrFail($id);
 
-        if (!$brand) {
+            if ($brand->image) {
+                Storage::disk('public')->delete('brands/' . $brand->image);
+            }
+
+            $brand->delete();
+
             return redirect()
                 ->route('admin.brands.index')
-                ->with('error', 'Thương hiệu không tồn tại');
+                ->with('success', 'Xóa thương hiệu thành công');
+        } catch (\Exception $e) {
+            return back()
+                ->with('error', 'Xóa thương hiệu thất bại');
         }
-
-        $brand->delete();
-
-        return redirect()
-            ->route('admin.brands.index')
-            ->with('success', 'Xóa thương hiệu thành công');
     }
 }

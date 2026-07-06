@@ -8,23 +8,23 @@
 
     {{-- Hiển thị tất cả lỗi validation --}}
     @if ($errors->any())
-        <div class="alert alert-danger">
-            <ul class="mb-0">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
+    <div class="alert alert-danger">
+        <ul class="mb-0">
+            @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
     @endif
 
     {{-- Hiển thị lỗi từ session flash --}}
     @if(session('error'))
-        <div class="alert alert-danger">
-            {{ session('error') }}
-        </div>
+    <div class="alert alert-danger">
+        {{ session('error') }}
+    </div>
     @endif
 
-    <form action="{{ route('admin.categories.update', $category->cateid) }}" method="POST">
+    <form action="{{ route('admin.categories.update', $category->cateid) }}" method="POST" enctype="multipart/form-data">
         @csrf
         @method('PUT')
 
@@ -33,28 +33,43 @@
                 <div class="mb-3">
                     <label class="form-label">Tên loại sản phẩm</label>
                     <input type="text" id="catename" name="catename" class="form-control"
-                           value="{{ old('catename', $category->catename) }}">
+                        value="{{ old('catename', $category->catename) }}">
 
                     @error('catename')
-                        <span class="text-danger">
-                            {{ $message }}
-                        </span>
+                    <span class="text-danger">
+                        {{ $message }}
+                    </span>
                     @enderror
                 </div>
 
                 <div class="mb-3">
                     <label class="form-label">Slug</label>
                     <input type="text" id="slug" name="slug" class="form-control"
-                           value="{{ old('slug', $category->slug) }}">
+                        value="{{ old('slug', $category->slug) }}">
 
                     @error('slug')
-                        <span class="text-danger">
-                            {{ $message }}
-                        </span>
+                    <span class="text-danger">
+                        {{ $message }}
+                    </span>
                     @enderror
                 </div>
             </div>
+            <div class="mb-3 img-group">
+                <label class="form-label">Hình ảnh</label>
+                <input type="file" name="img" class="form-control img-input">
 
+                <div class="img-preview mt-2">
+                    @if($category->image)
+                    <img src="{{ asset('storage/categories/' . $category->image) }}"
+                        width="120"
+                        class="img-thumbnail">
+                    @endif
+                </div>
+
+                @error('img')
+                <span class="text-danger">{{ $message }}</span>
+                @enderror
+            </div>
             <div class="col-md-6">
                 <div class="mb-3">
                     <label class="form-label d-block">Trạng thái</label>
@@ -68,9 +83,9 @@
                     <label class="btn btn-outline-danger" for="inactive">Ẩn</label>
 
                     @error('status')
-                        <span class="text-danger">
-                            {{ $message }}
-                        </span>
+                    <span class="text-danger">
+                        {{ $message }}
+                    </span>
                     @enderror
                 </div>
 
@@ -90,7 +105,7 @@
 </div>
 
 <script>
-    document.getElementById('catename').addEventListener('keyup', function () {
+    document.getElementById('catename').addEventListener('keyup', function() {
         let text = this.value;
 
         text = text.toLowerCase()
@@ -104,4 +119,5 @@
         document.getElementById('slug').value = text;
     });
 </script>
+
 @endsection

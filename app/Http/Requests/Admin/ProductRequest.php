@@ -22,72 +22,101 @@ class ProductRequest extends FormRequest
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
-{
-    $id = $this->route('id');
+    {
+        $product = $this->route('product') ?? $this->route('id');
+        $id = is_object($product) ? $product->id : $product;
 
-    return [
+        return [
+            'productname' => [
+                'required',
+                'min:3',
+                'max:150',
+                Rule::unique('products', 'productname')->ignore($id, 'id'),
+            ],
 
-        'productname' => [
-            'required',
-            'min:3',
-            'max:150',
-            Rule::unique('products','productname')->ignore($id)
-        ],
+            'slug' => [
+                'required',
+                'min:5',
+                'max:150',
+                Rule::unique('products', 'slug')->ignore($id, 'id'),
+                'regex:/^[a-z0-9-]+$/',
+            ],
 
-        'slug' => [
-            'required',
-            'min:5',
-            'max:150',
-            Rule::unique('products','slug')->ignore($id),
-            'regex:/^[a-z0-9-]+$/'
-        ],
+            'price' => 'required|numeric|min:0',
 
-        'price' => 'required|numeric|min:0',
+            'status' => 'required|in:0,1',
 
-        'status' => 'required|in:0,1',
+            'cateid' => 'required',
 
-        'cateid' => 'required',
+            'brandid' => 'required',
 
-        'brandid' => 'required',
+            'img' => [
+                $this->isMethod('post') ? 'required' : 'nullable',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:200',
+            ],
 
-    ];
-}
-public function messages(): array
-{
-    return [
+            'imgs' => [
+                'nullable',
+                'array',
+            ],
 
-        'required' => ':attribute không được để trống.',
+            'imgs.*' => [
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:200',
+            ],
+        ];
+    }
+    public function messages(): array
+    {
+        return [
 
-        'min' => ':attribute phải từ :min ký tự trở lên.',
+            'required' => ':attribute không được để trống.',
 
-        'max' => ':attribute không vượt quá :max ký tự.',
+            'min' => ':attribute phải từ :min ký tự trở lên.',
 
-        'numeric' => ':attribute phải là số.',
+            'max' => ':attribute không vượt quá :max ký tự.',
 
-        'unique' => ':attribute đã tồn tại.',
+            'numeric' => ':attribute phải là số.',
 
-        'slug.regex' => ':attribute chỉ gồm chữ thường, số và dấu -',
+            'unique' => ':attribute đã tồn tại.',
 
-        'status.in' => ':attribute không hợp lệ.'
+            'slug.regex' => ':attribute chỉ gồm chữ thường, số và dấu -',
 
-    ];
-}
-public function attributes(): array
-{
-    return [
+            'status.in' => ':attribute không hợp lệ.',
+            'img.image' => ':attribute phải là hình ảnh.',
+            'img.mimes' => ':attribute chỉ chấp nhận các định dạng: jpg, jpeg, png, webp.',
+            'img.max' => ':attribute không được vượt quá 200 KB.',
 
-        'productname' => 'Tên sản phẩm',
+            'imgs.array' => ':attribute không hợp lệ.',
+            'imgs.*.image' => ':attribute phải là hình ảnh.',
+            'imgs.*.mimes' => ':attribute chỉ chấp nhận các định dạng: jpg, jpeg, png, webp.',
+            'imgs.*.max' => ':attribute không được vượt quá 200 KB.',
 
-        'slug' => 'Đường dẫn (Slug)',
 
-        'price' => 'Giá',
+        ];
+    }
+    public function attributes(): array
+    {
+        return [
 
-        'cateid' => 'Loại sản phẩm',
+            'productname' => 'Tên sản phẩm',
 
-        'brandid' => 'Thương hiệu',
+            'slug' => 'Đường dẫn (Slug)',
 
-        'status' => 'Trạng thái'
+            'price' => 'Giá',
 
-    ];
-}
+            'cateid' => 'Loại sản phẩm',
+
+            'brandid' => 'Thương hiệu',
+
+            'status' => 'Trạng thái',
+            'img' => 'Hình ảnh chính',
+            'imgs' => 'Hình ảnh phụ',
+            'imgs.*' => 'Hình ảnh phụ',
+
+        ];
+    }
 }

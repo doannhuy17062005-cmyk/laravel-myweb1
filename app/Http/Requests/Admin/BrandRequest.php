@@ -15,7 +15,8 @@ class BrandRequest extends FormRequest
     public function rules(): array
     {
         // lấy giá trị tham số id từ URL hiện tại
-        $id = $this->route('id');
+        $brand = $this->route('brand') ?? $this->route('id');
+        $id = is_object($brand) ? $brand->id : $brand;
 
         return [
             'brandname' => [
@@ -32,6 +33,12 @@ class BrandRequest extends FormRequest
                 'regex:/^[a-z0-9-]+$/',
             ],
             'status' => 'required|in:0,1',
+            'img' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:200',
+            ],
         ];
     }
 
@@ -44,6 +51,9 @@ class BrandRequest extends FormRequest
             'unique' => ':attribute đã tồn tại.',
             'slug.regex' => ':attribute chỉ được chứa chữ thường, số và dấu gạch ngang (-).',
             'status.in' => ':attribute không hợp lệ.',
+            'img.image' => ':attribute phải là hình ảnh.',
+            'img.mimes' => ':attribute chỉ chấp nhận các định dạng: jpg, jpeg, png, webp.',
+            'img.max' => ':attribute không được vượt quá 200 KB.',
         ];
     }
 
@@ -53,6 +63,7 @@ class BrandRequest extends FormRequest
             'brandname' => 'Tên thương hiệu',
             'slug' => 'Đường dẫn (Slug)',
             'status' => 'Trạng thái',
+            'img' => 'Hình ảnh',
         ];
     }
 }

@@ -24,7 +24,7 @@
     </div>
     @endif
 
-    <form action="{{ route('admin.products.store') }}" method="POST">
+    <form action="{{ route('admin.products.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
 
         <div class="row">
@@ -48,7 +48,31 @@
                     <span class="text-danger">{{ $message }}</span>
                     @enderror
                 </div>
+                <div class="mb-3 img-group">
+                    <label class="form-label">Hình ảnh chính</label>
+                    <input type="file" name="img" class="form-control img-input">
 
+                    <div class="img-preview mt-2"></div>
+
+                    @error('img')
+                    <span class="text-danger">{{ $message }}</span>
+                    @enderror
+                </div>
+
+                <div class="mb-3 img-group">
+                    <label class="form-label">Hình ảnh phụ</label>
+                    <input type="file" name="imgs[]" class="form-control img-input" multiple>
+
+                    <div class="img-preview mt-2"></div>
+
+                    @error('imgs')
+                    <span class="text-danger">{{ $message }}</span>
+                    @enderror
+
+                    @error('imgs.*')
+                    <span class="text-danger">{{ $message }}</span>
+                    @enderror
+                </div>
                 <div class="mb-3">
                     <label class="form-label">Loại sản phẩm</label>
                     <select name="cateid" class="form-select">

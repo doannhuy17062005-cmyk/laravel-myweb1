@@ -5,26 +5,30 @@
 @section('content')
 <div class="border rounded bg-white p-4 shadow-sm">
     <h3 class="mb-4">Sửa sản phẩm</h3>
-
+    @if(session('success'))
+    <div class="alert alert-success">
+        {{ session('success') }}
+    </div>
+    @endif
     {{-- Hiển thị tất cả lỗi Validation --}}
     @if ($errors->any())
-        <div class="alert alert-danger">
-            <ul class="mb-0">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
+    <div class="alert alert-danger">
+        <ul class="mb-0">
+            @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
     @endif
 
     {{-- Hiển thị lỗi từ session flash --}}
     @if (session('error'))
-        <div class="alert alert-danger">
-            {{ session('error') }}
-        </div>
+    <div class="alert alert-danger">
+        {{ session('error') }}
+    </div>
     @endif
 
-    <form action="{{ route('admin.products.update', $product->id) }}" method="POST">
+    <form action="{{ route('admin.products.update', $product->id) }}" method="POST" enctype="multipart/form-data">
         @csrf
         @method('PUT')
 
@@ -33,37 +37,82 @@
                 <div class="mb-3">
                     <label class="form-label">Tên sản phẩm</label>
                     <input type="text" id="productname" name="productname" class="form-control"
-                           value="{{ old('productname', $product->productname) }}">
+                        value="{{ old('productname', $product->productname) }}">
 
                     @error('productname')
-                        <span class="text-danger">{{ $message }}</span>
+                    <span class="text-danger">{{ $message }}</span>
                     @enderror
                 </div>
 
                 <div class="mb-3">
                     <label class="form-label">Slug</label>
                     <input type="text" id="slug" name="slug" class="form-control"
-                           value="{{ old('slug', $product->slug) }}">
+                        value="{{ old('slug', $product->slug) }}">
 
                     @error('slug')
-                        <span class="text-danger">{{ $message }}</span>
+                    <span class="text-danger">{{ $message }}</span>
+                    @enderror
+                </div>
+                <div class="mb-3 img-group">
+                    <label class="form-label">Hình ảnh chính</label>
+                    <input type="file" name="img" class="form-control img-input">
+
+                    <div class="img-preview mt-2">
+                        @if($product->image)
+                        <img src="{{ asset('storage/products/' . $product->image) }}"
+                            width="120"
+                            class="img-thumbnail">
+                        @endif
+                    </div>
+
+                    @error('img')
+                    <span class="text-danger">{{ $message }}</span>
                     @enderror
                 </div>
 
+                <div class="mb-3 img-group">
+                    <label class="form-label">Hình ảnh phụ</label>
+                    <input type="file" name="imgs[]" class="form-control img-input" multiple>
+
+                    <div class="img-preview mt-2">
+                        @foreach($product->images as $image)
+                        <div class="d-inline-block position-relative me-2 mb-2">
+                            <img src="{{ asset('storage/products/' . $image->image) }}"
+                                width="100"
+                                class="img-thumbnail">
+
+                            <button type="submit"
+                                form="delete-image-{{ $image->id }}"
+                                class="btn btn-danger btn-sm mt-1"
+                                onclick="return confirm('Bạn có chắc muốn xóa hình ảnh phụ này không?')">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                        @endforeach
+                    </div>
+
+                    @error('imgs')
+                    <span class="text-danger">{{ $message }}</span>
+                    @enderror
+
+                    @error('imgs.*')
+                    <span class="text-danger">{{ $message }}</span>
+                    @enderror
+                </div>
                 <div class="mb-3">
                     <label class="form-label">Loại sản phẩm</label>
                     <select name="cateid" class="form-select">
                         <option value="">-- Chọn loại sản phẩm --</option>
                         @foreach($categories as $category)
-                            <option value="{{ $category->cateid }}"
-                                {{ old('cateid', $product->cateid) == $category->cateid ? 'selected' : '' }}>
-                                {{ $category->catename }}
-                            </option>
+                        <option value="{{ $category->cateid }}"
+                            {{ old('cateid', $product->cateid) == $category->cateid ? 'selected' : '' }}>
+                            {{ $category->catename }}
+                        </option>
                         @endforeach
                     </select>
 
                     @error('cateid')
-                        <span class="text-danger">{{ $message }}</span>
+                    <span class="text-danger">{{ $message }}</span>
                     @enderror
                 </div>
 
@@ -72,15 +121,15 @@
                     <select name="brandid" class="form-select">
                         <option value="">-- Chọn thương hiệu --</option>
                         @foreach($brands as $brand)
-                            <option value="{{ $brand->id }}"
-                                {{ old('brandid', $product->brandid) == $brand->id ? 'selected' : '' }}>
-                                {{ $brand->brandname }}
-                            </option>
+                        <option value="{{ $brand->id }}"
+                            {{ old('brandid', $product->brandid) == $brand->id ? 'selected' : '' }}>
+                            {{ $brand->brandname }}
+                        </option>
                         @endforeach
                     </select>
 
                     @error('brandid')
-                        <span class="text-danger">{{ $message }}</span>
+                    <span class="text-danger">{{ $message }}</span>
                     @enderror
                 </div>
             </div>
@@ -89,17 +138,17 @@
                 <div class="mb-3">
                     <label class="form-label">Giá</label>
                     <input type="number" name="price" class="form-control"
-                           value="{{ old('price', $product->price) }}">
+                        value="{{ old('price', $product->price) }}">
 
                     @error('price')
-                        <span class="text-danger">{{ $message }}</span>
+                    <span class="text-danger">{{ $message }}</span>
                     @enderror
                 </div>
 
                 <div class="mb-3">
                     <label class="form-label">Giá khuyến mãi</label>
                     <input type="number" name="pricediscount" class="form-control"
-                           value="{{ old('pricediscount', $product->pricediscount) }}">
+                        value="{{ old('pricediscount', $product->pricediscount) }}">
                 </div>
 
                 <div class="mb-3">
@@ -114,7 +163,7 @@
                     <label class="btn btn-outline-danger" for="inactive">Ẩn</label>
 
                     @error('status')
-                        <span class="text-danger">{{ $message }}</span>
+                    <span class="text-danger">{{ $message }}</span>
                     @enderror
                 </div>
 
@@ -131,10 +180,19 @@
             Quay lại
         </a>
     </form>
+    @foreach($product->images as $image)
+    <form id="delete-image-{{ $image->id }}"
+        action="{{ route('admin.products.images.destroy', $image->id) }}"
+        method="POST"
+        style="display:none">
+        @csrf
+        @method('DELETE')
+    </form>
+    @endforeach
 </div>
 
 <script>
-    document.getElementById('productname').addEventListener('keyup', function () {
+    document.getElementById('productname').addEventListener('keyup', function() {
         let text = this.value;
 
         text = text.toLowerCase()

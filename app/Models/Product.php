@@ -14,14 +14,14 @@ class Product extends Model
 
     protected $fillable = [
         'productname',
+        'slug',
         'cateid',
         'brandid',
-        'slug',
         'price',
         'pricediscount',
-        'image',
+        'description',
         'status',
-        'description'
+        'image',
     ];
 
     // Cấu hình Quan hệ với Category
@@ -36,5 +36,9 @@ class Product extends Model
     {
         // products.brandid = brands.id
         return $this->belongsTo(Brand::class, 'brandid', 'id');
+    }
+    public function images()
+    {
+        return $this->hasMany(ProductImage::class);
     }
 }
