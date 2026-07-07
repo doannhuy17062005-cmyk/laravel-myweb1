@@ -4,7 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-
+use Illuminate\Support\Facades\Hash;
 class UserSeeder extends Seeder
 {
     public function run(): void
@@ -15,7 +15,7 @@ class UserSeeder extends Seeder
                 'fullname' => fake()->name(),
                 'username' => fake()->unique()->userName(),
                 'email' => fake()->unique()->safeEmail(),
-                'password' => '123456',
+                'password' => Hash::make('123456'),
                 'phone' => fake()->unique()->numerify('09########'),
                 'address' => fake()->address(),
                 'gender' => fake()->numberBetween(0, 2),
