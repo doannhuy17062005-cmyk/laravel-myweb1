@@ -20,7 +20,7 @@
 </div>
 @endif
 
-<form action="{{ route('admin.posts.update', $post->id) }}" method="POST">
+<form action="{{ route('admin.posts.update', $post->id) }}" method="POST" enctype="multipart/form-data">
     @csrf
     @method('PUT')
 
@@ -41,25 +41,45 @@
     <span class="text-danger">{{ $message }}</span>
     @enderror
     <div class="mb-3">
-        <label class="form-label">Ảnh</label>
-        <input type="text" name="image" class="form-control"
-            value="{{ old('image', $post->image) }}">
+        <label for="img">Ảnh</label>
+        <input type="file" name="img" id="img" class="form-control">
+
+        @if ($post->image)
+        <div class="mt-2">
+            <img src="{{ asset('storage/posts/' . $post->image) }}"
+                width="120"
+                class="img-thumbnail">
+        </div>
+        @endif
+
+        @error('img')
+        <span class="text-danger">{{ $message }}</span>
+        @enderror
     </div>
 
     <div class="mb-3">
-        <label class="form-label">Người viết</label>
-        <select name="userid" class="form-select">
-            @foreach($users as $user)
-            <option value="{{ $user->id }}"
-                {{ old('userid', $post->userid) == $user->id ? 'selected' : '' }}>
-                {{ $user->fullname }}
-            </option>
-            @endforeach
-        </select>
+        <label for="content">Nội dung bài viết</label>
+        <textarea name="content" id="content" class="form-control" rows="8">{{ old('content', $post->content) }}</textarea>
+
+        @error('content')
+        <span class="text-danger">{{ $message }}</span>
+        @enderror
     </div>
-    @error('userid')
-    <span class="text-danger">{{ $message }}</span>
-    @enderror
+
+    <div class="mb-3">
+    <label class="form-label">Người viết</label>
+    <select name="user_id" class="form-select">
+        @foreach($users as $user)
+        <option value="{{ $user->id }}"
+            {{ old('user_id', $post->userid) == $user->id ? 'selected' : '' }}>
+            {{ $user->fullname }}
+        </option>
+        @endforeach
+    </select>
+</div>
+@error('user_id')
+<span class="text-danger">{{ $message }}</span>
+@enderror
 
     <div class="mb-3">
         <label class="form-label d-block">Trạng thái</label>
@@ -97,4 +117,20 @@
         document.getElementById('slug').value = text;
     });
 </script>
+
+<script>
+    ClassicEditor
+        .create(document.querySelector('#content'))
+        .then(editor => {
+            // Ép CKEditor cập nhật dữ liệu vào textarea gốc khi bấm nút Cập nhật
+            const form = document.querySelector('form');
+            form.addEventListener('submit', function() {
+                editor.updateSourceElement();
+            });
+        })
+        .catch(error => {
+            console.error(error);
+        });
+</script>
+
 @endsection

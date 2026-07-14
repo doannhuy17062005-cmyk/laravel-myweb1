@@ -13,6 +13,9 @@
 <a href="{{ route('admin.categories.create') }}" class="btn btn-success mb-3">
     + Thêm mới
 </a>
+<a href="{{ route('admin.categories.trash') }}" class="btn btn-danger mb-2">
+    Thùng rác
+</a>
 
 <table class="table table-bordered table-hover table-striped">
     <thead class="table-dark">

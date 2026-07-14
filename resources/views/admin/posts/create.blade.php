@@ -21,7 +21,7 @@
 </div>
 @endif
 
-<form action="{{ route('admin.posts.store') }}" method="POST">
+<form action="{{ route('admin.posts.store') }}" method="POST" enctype="multipart/form-data">
     @csrf
 
     <div class="mb-3">
@@ -41,23 +41,35 @@
     @error('slug')
     <span class="text-danger">{{ $message }}</span>
     @enderror
+
     <div class="mb-3">
-        <label class="form-label">Ảnh</label>
-        <input type="text" name="image" class="form-control"
-            value="{{ old('image') }}">
+        <label for="img">Ảnh</label>
+        <input type="file" name="img" id="img" class="form-control">
+        @error('img')
+        <span class="text-danger">{{ $message }}</span>
+        @enderror
+    </div>
+    <div class="mb-3">
+        <label for="content">Nội dung bài viết</label>
+        <textarea name="content" id="content" class="form-control" rows="8">{{ old('content') }}</textarea>
+        @error('content')
+        <span class="text-danger">{{ $message }}</span>
+        @enderror
     </div>
 
     <div class="mb-3">
-        <label class="form-label">Người viết</label>
-        <select name="userid" class="form-select">
-            @foreach($users as $user)
-            <option value="{{ $user->id }}"
-                {{ old('userid') == $user->id ? 'selected' : '' }}>
+        <label for="user_id">Người viết</label>
+        <select name="user_id" id="user_id" class="form-control">
+            <option value="">-- Chọn người viết --</option>
+
+            @foreach ($users as $user)
+            <option value="{{ $user->id }}" {{ old('user_id') == $user->id ? 'selected' : '' }}>
                 {{ $user->fullname }}
             </option>
             @endforeach
         </select>
-        @error('userid')
+
+        @error('user_id')
         <span class="text-danger">{{ $message }}</span>
         @enderror
     </div>
@@ -100,5 +112,15 @@
 
         document.getElementById('slug').value = text;
     });
+</script>
+
+<script src="https://cdn.ckeditor.com/ckeditor5/41.4.2/classic/ckeditor.js"></script>
+
+<script>
+    ClassicEditor
+        .create(document.querySelector('#content'))
+        .catch(error => {
+            console.error(error);
+        });
 </script>
 @endsection

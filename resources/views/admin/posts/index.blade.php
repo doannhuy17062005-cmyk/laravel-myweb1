@@ -33,7 +33,15 @@
             <td>{{ $loop->iteration }}</td>
             <td>{{ $item->id }}</td>
             <td>
-                <img src="{{ asset('images/default.png') }}" width="60">
+                @if ($item->image)
+                <img src="{{ asset('storage/posts/' . $item->image) }}"
+                    width="80"
+                    class="img-thumbnail">
+                @else
+                <img src="{{ asset('images/default.png') }}"
+                    width="80"
+                    class="img-thumbnail">
+                @endif
             </td>
             <td>{{ $item->title }}</td>
             <td>{{ $item->slug }}</td>

@@ -7,6 +7,9 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
+
 
 class AuthController extends Controller
 {
@@ -91,8 +94,53 @@ class AuthController extends Controller
     }
 
     // Xử lý quên mật khẩu
+    // Xử lý quên mật khẩu
     public function postForgotPassword(Request $request)
     {
+        // validate - kiểm tra dữ liệu đầu vào
+        $request->validate(
+            [
+                'email' => 'required|email',
+            ],
+            [
+                'email.required' => 'Email không được để trống',
+                'email.email' => 'Email không đúng định dạng',
+            ]
+        );
+
+        // Kiểm tra email tồn tại
+        $user = User::where('email', $request->email)->first();
+
+        if (!$user) {
+            return back()
+                ->with('error', 'Email không tồn tại')
+                ->withInput();
+        }
+
+        // Tạo mật khẩu mới
+        $passrandom = Str::random(10);
+
+        // Mã hóa mật khẩu
+        $passencrypted = Hash::make($passrandom);
+
+        // Lưu vào DB
+        $user->update([
+            'password' => $passencrypted,
+        ]);
+
+        // Nội dung email
+        $html = "<h2>Mật khẩu mới của bạn là: $passrandom</h2>
+             <p>Vui lòng đổi mật khẩu sau khi đăng nhập.</p>";
+
+        // Gửi email
+        Mail::html($html, function ($message) use ($request) {
+            $message->to($request->email)
+                ->subject('Đặt lại mật khẩu');
+        });
+
+        // điều hướng về page forgot kèm thông báo
+        return back()
+            ->with('message', 'Đã Gửi mật khẩu mới. Bạn vui lòng kiểm tra email của bạn');
     }
 
     // Hiển thị trang đổi mật khẩu
@@ -126,8 +174,8 @@ class AuthController extends Controller
             return back()->with('message', 'Mật khẩu cũ không đúng');
         }
 
-        $user->password = Hash::make($request->password);
-        $user->save();
+        // ĐÃ RÚT GỌN: Chỉ cần gọi User:: thay vì \App\Models\User::
+        User::where('id', Auth::id())->update(['password' => Hash::make($request->password)]);
 
         return back()->with('success', 'Đổi mật khẩu thành công');
     }
