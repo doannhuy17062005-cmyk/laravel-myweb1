@@ -1,0 +1,102 @@
+.client-page {
+    background: #fff7fa;
+    color: #2b2b2b;
+}
+
+.client-page .top-header {
+    background: #ffffff;
+    border-bottom: 1px solid #f2d7df;
+}
+
+.client-page .brand-logo {
+    color: #d6336c;
+    font-weight: 700;
+    font-size: 28px;
+}
+
+.client-page .client-navbar {
+    background: linear-gradient(90deg, #d6336c, #f06595);
+}
+
+.client-page .client-navbar .nav-link,
+.client-page .client-navbar .navbar-brand {
+    color: #ffffff !important;
+    font-weight: 500;
+}
+
+.client-page .section-title {
+    color: #d6336c;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+.client-page .product-card {
+    border: 1px solid #f3c1cf;
+    border-radius: 14px;
+    overflow: hidden;
+    transition: 0.2s;
+    background: #ffffff;
+}
+
+.client-page .product-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px rgba(214, 51, 108, 0.18);
+}
+
+.client-page .product-img {
+    height: 220px;
+    object-fit: cover;
+    background: #fff0f5;
+}
+
+.client-page .product-name {
+    font-size: 16px;
+    font-weight: 700;
+    min-height: 45px;
+}
+
+.client-page .btn-danger {
+    background: #d6336c;
+    border-color: #d6336c;
+}
+
+.client-page .btn-danger:hover {
+    background: #b82c5b;
+    border-color: #b82c5b;
+}
+
+.client-page .btn-outline-danger {
+    color: #d6336c;
+    border-color: #d6336c;
+}
+
+.client-page .btn-outline-danger:hover {
+    background: #d6336c;
+    color: #ffffff;
+}
+
+.client-page .product-detail-box {
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 18px;
+    border: 1px solid #f3c1cf;
+}
+
+.client-page .product-detail-img {
+    border-radius: 16px;
+    border: 1px solid #f3c1cf;
+    background: #fff0f5;
+}
+
+.client-page .product-detail-title {
+    color: #d6336c;
+    font-weight: 700;
+}
+
+.client-page .product-description {
+    line-height: 1.7;
+}
+
+.client-page footer {
+    background: #2b2b2b;
+}

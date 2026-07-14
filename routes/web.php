@@ -7,14 +7,46 @@ use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\BrandController;
-use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\PostController;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+use App\Http\Controllers\Client\HomeController;
+use App\Http\Controllers\Client\ProductController as ClientProductController;
+use App\Http\Controllers\Client\CartController;
 
+// CLIENT ROUTES
+Route::get('/', [HomeController::class, 'index'])
+    ->name('home');
+
+Route::get('/product/{slug}', [ClientProductController::class, 'show'])
+    ->name('products.show');
+
+Route::get('/category/{slug}', [ClientProductController::class, 'category'])
+    ->name('products.category');
+
+Route::get('/brand/{slug}', [ClientProductController::class, 'brand'])
+    ->name('products.brand');
+
+Route::get('/search', [ClientProductController::class, 'search'])
+    ->name('products.search');
+
+Route::get('/cart', [CartController::class, 'index'])
+    ->name('cart.index');
+
+Route::post('/cart/add/{id}', [CartController::class, 'add'])
+    ->name('cart.add');
+Route::post('/cart/buy-now/{id}', [CartController::class, 'buyNow'])
+    ->name('cart.buyNow');
+
+Route::get('/checkout', [CartController::class, 'checkout'])
+    ->name('cart.checkout');
+
+Route::post('/checkout', [CartController::class, 'postCheckout'])
+    ->name('cart.postCheckout');
+
+
+// DEMO ROUTES
 Route::get('/demo', [DemoController::class, 'index']);
 Route::get('/demo2', [DemoController::class, 'index2']);
 Route::get('/demo3', [DemoController::class, 'index3']);
@@ -22,6 +54,8 @@ Route::get('/demo4/{id}', [DemoController::class, 'index4']);
 Route::get('/demo5/{id?}', [DemoController::class, 'index5']);
 Route::get('/demo6/{param1}/{param2}', [DemoController::class, 'index6']);
 
+
+// ADMIN ROUTES
 Route::prefix('admin')->name('admin.')->group(function () {
 
     // Authentication
@@ -51,13 +85,14 @@ Route::prefix('admin')->name('admin.')->group(function () {
             ->name('password.update');
 
         // role 1 và role 2 đều được xem danh sách sản phẩm
-        Route::get('products', [ProductController::class, 'index'])
+        Route::get('products', [AdminProductController::class, 'index'])
             ->name('products.index')
             ->middleware('roles:1,2');
 
         // role 1 được quản trị toàn hệ thống
         Route::middleware('roles:1')->group(function () {
-            // Hiển thị danh sách dữ liệu đã xóa mềm Soft Delete (Thùng rác)
+
+            // Hiển thị danh sách dữ liệu đã xóa mềm Soft Delete
             Route::get('trash/categories', [CategoryController::class, 'trash'])
                 ->name('categories.trash');
 
@@ -70,14 +105,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
                 ->name('categories.forceDelete');
 
             Route::resource('categories', CategoryController::class);
-            Route::resource('categories', CategoryController::class);
             Route::resource('brands', BrandController::class);
             Route::resource('users', UserController::class);
 
-            Route::resource('products', ProductController::class)
+            Route::resource('products', AdminProductController::class)
                 ->except(['index']);
 
-            Route::delete('products/images/{id}', [ProductController::class, 'destroyImage'])
+            Route::delete('products/images/{id}', [AdminProductController::class, 'destroyImage'])
                 ->name('products.images.destroy');
 
             Route::resource('posts', PostController::class);
@@ -85,5 +119,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
     });
 });
 
-Route::get('/test1', [ProductController::class, 'test1']);
-Route::get('/test2', [ProductController::class, 'test2']);
+
+// TEST ROUTES
+Route::get('/test1', [AdminProductController::class, 'test1']);
+Route::get('/test2', [AdminProductController::class, 'test2']);

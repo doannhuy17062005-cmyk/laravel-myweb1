@@ -31,7 +31,7 @@
                 </div>
 
                 {{-- MAIN CONTENT --}}
-                <main class="flex-grow-1 bg-light p-3">
+                <main class="bg-light p-3" style="flex-grow: 1;">
                     @yield('content')
                 </main>
 

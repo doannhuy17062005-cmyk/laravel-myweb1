@@ -4,3 +4,5 @@
 /* Import file CSS tự viết */
 /* . : thư mục hiện tại (resources/css) */
 @import './style-ad.css';
+
+@import './style-client.css';

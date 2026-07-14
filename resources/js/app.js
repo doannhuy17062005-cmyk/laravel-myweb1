@@ -7,3 +7,5 @@ import 'bootstrap';
 // Import file JavaScript tự viết
 /* . : thư mục hiện tại (resources/js) */
 import './preview-image';
+
+import './client-cart';
