@@ -1,0 +1,14 @@
+body {
+    background-color: #f8f9fa;
+}
+
+.admin-header {
+    border-bottom: 1px solid #dee2e6;
+}
+
+.table img {
+    object-fit: cover;
+}
+.admin-header {
+    border-bottom: 3px solid #0d6efd;
+}

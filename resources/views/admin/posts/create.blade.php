@@ -52,6 +52,7 @@
     <div class="mb-3">
         <label for="content">Nội dung bài viết</label>
         <textarea name="content" id="content" class="form-control" rows="8">{{ old('content') }}</textarea>
+
         @error('content')
         <span class="text-danger">{{ $message }}</span>
         @enderror
@@ -113,14 +114,20 @@
         document.getElementById('slug').value = text;
     });
 </script>
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 
-<script src="https://cdn.ckeditor.com/ckeditor5/41.4.2/classic/ckeditor.js"></script>
+<!-- Summernote Lite -->
+<link href="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote-lite.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote-lite.min.js"></script>
 
 <script>
-    ClassicEditor
-        .create(document.querySelector('#content'))
-        .catch(error => {
-            console.error(error);
+    $(document).ready(function() {
+        $('#content').summernote({
+            placeholder: 'Nhập nội dung bài viết...',
+            height: 300
         });
+    });
 </script>
+
 @endsection

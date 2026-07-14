@@ -67,19 +67,19 @@
     </div>
 
     <div class="mb-3">
-    <label class="form-label">Người viết</label>
-    <select name="user_id" class="form-select">
-        @foreach($users as $user)
-        <option value="{{ $user->id }}"
-            {{ old('user_id', $post->userid) == $user->id ? 'selected' : '' }}>
-            {{ $user->fullname }}
-        </option>
-        @endforeach
-    </select>
-</div>
-@error('user_id')
-<span class="text-danger">{{ $message }}</span>
-@enderror
+        <label class="form-label">Người viết</label>
+        <select name="user_id" class="form-select">
+            @foreach($users as $user)
+            <option value="{{ $user->id }}"
+                {{ old('user_id', $post->userid) == $user->id ? 'selected' : '' }}>
+                {{ $user->fullname }}
+            </option>
+            @endforeach
+        </select>
+    </div>
+    @error('user_id')
+    <span class="text-danger">{{ $message }}</span>
+    @enderror
 
     <div class="mb-3">
         <label class="form-label d-block">Trạng thái</label>
@@ -117,20 +117,20 @@
         document.getElementById('slug').value = text;
     });
 </script>
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<!-- Summernote Lite -->
+<link href="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote-lite.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote-lite.min.js"></script>
 
 <script>
-    ClassicEditor
-        .create(document.querySelector('#content'))
-        .then(editor => {
-            // Ép CKEditor cập nhật dữ liệu vào textarea gốc khi bấm nút Cập nhật
-            const form = document.querySelector('form');
-            form.addEventListener('submit', function() {
-                editor.updateSourceElement();
-            });
-        })
-        .catch(error => {
-            console.error(error);
+    $(document).ready(function() {
+        $('#content').summernote({
+            placeholder: 'Nhập nội dung bài viết...',
+            height: 300
         });
+    });
 </script>
 
 @endsection
