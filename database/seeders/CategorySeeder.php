@@ -10,16 +10,22 @@ class CategorySeeder extends Seeder
 {
     public function run(): void
     {
-        for ($i = 1; $i <= 30; $i++) {
+        $lipstickCategories = [
+            "Son Lì", "Son Kem", "Son Bóng", "Son Tint", "Son Dưỡng", 
+            "Son Thỏi", "Son Nước", "Son Bút Chì", "Son Cushion", "Son Satin", 
+            "Son Nhũ", "Son Gió", "Son Kem Lì", "Son Tint Nước", "Son Dưỡng Có Màu", 
+            "Son Bấm", "Son Dạng Lỏng", "Son Dạng Sáp", "Son Đất", "Son Đỏ", 
+            "Son Cam", "Son Hồng", "Son Nude", "Son Đỏ Rượu", "Son Đỏ Đất", 
+            "Son Cam Đất", "Son Hồng Đào", "Son Coral", "Son Hai Đầu", "Son Lâu Trôi"
+        ];
 
-            $name = fake()->unique()->words(3, true);
-
+        foreach ($lipstickCategories as $index => $name) {
             DB::table('categories')->insert([
-                'catename' => ucfirst($name),
+                'catename' => $name,
                 'slug' => Str::slug($name),
-                'status' => fake()->numberBetween(0, 1),
-                'sort_order' => $i,
-                'description' => fake()->sentence(30),
+                'status' => 1,
+                'sort_order' => $index + 1,
+                'description' => "Danh mục các sản phẩm " . mb_strtolower($name) . " chính hãng, chất lượng cao, màu lên chuẩn, giúp tôn lên vẻ đẹp quyến rũ của bạn.",
                 'created_at' => now(),
                 'updated_at' => now()
             ]);

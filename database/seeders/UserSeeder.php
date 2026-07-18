@@ -9,8 +9,23 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        for ($i = 1; $i <= 10; $i++) {
+        // Tạo tài khoản Admin cố định
+        DB::table('users')->insert([
+            'fullname' => 'Quản trị viên',
+            'username' => 'admin',
+            'email' => 'admin@gmail.com',
+            'password' => Hash::make('123456'),
+            'phone' => '0987654321',
+            'address' => 'Hà Nội',
+            'gender' => 1,
+            'birthday' => '2000-01-01',
+            'role' => 1,
+            'status' => 1,
+            'created_at' => now(),
+            'updated_at' => now()
+        ]);
 
+        for ($i = 2; $i <= 10; $i++) {
             DB::table('users')->insert([
                 'fullname' => fake()->name(),
                 'username' => fake()->unique()->userName(),

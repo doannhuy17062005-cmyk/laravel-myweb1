@@ -37,14 +37,18 @@
             </p>
         @endif
 
-        <form action="{{ route('cart.add', $product->id) }}"
-              method="POST"
-              class="add-to-cart-form">
-            @csrf
-
-            <button type="submit" class="btn btn-primary w-100">
-                Thêm vào giỏ hàng
-            </button>
-        </form>
+        <div class="d-flex gap-2 mt-3">
+            <form action="{{ route('cart.buyNow', $product->id) }}"
+                  method="POST"
+                  class="flex-grow-1">
+                @csrf
+                <button type="submit" class="btn btn-danger w-100">
+                    <i class="bi bi-cart-check"></i> Mua ngay
+                </button>
+            </form>
+            <a href="{{ route('products.show', $product->slug) }}" class="btn btn-outline-secondary">
+                <i class="bi bi-eye"></i>
+            </a>
+        </div>
     </div>
 </div>

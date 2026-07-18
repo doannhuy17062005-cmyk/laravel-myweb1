@@ -3,7 +3,8 @@
 @section('title', 'Thanh toán')
 
 @section('content')
-    <h2 class="mb-3">Thanh toán</h2>
+<div class="bg-white p-4 rounded shadow-sm">
+    <h2 class="mb-4 text-uppercase border-bottom pb-2">Thanh toán đơn hàng</h2>
 
     @if ($errors->any())
         <div class="alert alert-danger">
@@ -15,44 +16,79 @@
         </div>
     @endif
 
-    @if (empty($cart))
+    @if (empty($checkoutCart))
         <div class="alert alert-warning">
-            Giỏ hàng đang trống
+            Không có sản phẩm nào để thanh toán
         </div>
     @else
-        <form action="{{ route('cart.postCheckout') }}" method="POST" class="w-50">
-            @csrf
+        <div class="row">
+            <div class="col-md-7">
+                <h4 class="mb-3">Thông tin giao hàng</h4>
+                <form action="{{ route('cart.postCheckout') }}" method="POST" id="checkout-form">
+                    @csrf
 
-            <div class="mb-3">
-                <label for="fullname">Họ tên</label>
-                <input type="text"
-                       name="fullname"
-                       id="fullname"
-                       class="form-control"
-                       value="{{ old('fullname') }}">
+                    <div class="mb-3">
+                        <label for="fullname" class="form-label">Họ tên <span class="text-danger">*</span></label>
+                        <input type="text"
+                               name="fullname"
+                               id="fullname"
+                               class="form-control"
+                               placeholder="Nhập họ tên đầy đủ"
+                               value="{{ old('fullname') }}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="phone" class="form-label">Số điện thoại <span class="text-danger">*</span></label>
+                        <input type="text"
+                               name="phone"
+                               id="phone"
+                               class="form-control"
+                               placeholder="Nhập số điện thoại"
+                               value="{{ old('phone') }}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="address" class="form-label">Địa chỉ giao hàng <span class="text-danger">*</span></label>
+                        <textarea name="address"
+                               id="address"
+                               class="form-control"
+                               rows="3"
+                               placeholder="Nhập địa chỉ nhận hàng chi tiết">{{ old('address') }}</textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-success btn-lg mt-3 w-100">
+                        <i class="bi bi-check-circle"></i> Đặt hàng ngay
+                    </button>
+                </form>
             </div>
-
-            <div class="mb-3">
-                <label for="phone">Số điện thoại</label>
-                <input type="text"
-                       name="phone"
-                       id="phone"
-                       class="form-control"
-                       value="{{ old('phone') }}">
+            <div class="col-md-5">
+                <div class="card bg-light">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="mb-0">Đơn hàng của bạn</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group list-group-flush mb-3">
+                            @php $total = 0; @endphp
+                            @foreach($checkoutCart as $item)
+                                @php $total += $item['price'] * $item['quantity']; @endphp
+                                <li class="list-group-item d-flex justify-content-between lh-sm bg-transparent px-0">
+                                    <div>
+                                        <h6 class="my-0">{{ $item['proname'] }}</h6>
+                                        <small class="text-muted">Số lượng: {{ $item['quantity'] }}</small>
+                                    </div>
+                                    <span class="text-muted">{{ number_format($item['price'] * $item['quantity'], 0, ',', '.') }} đ</span>
+                                </li>
+                            @endforeach
+                        </ul>
+                        
+                        <div class="d-flex justify-content-between align-items-center border-top pt-3">
+                            <span class="fs-5 fw-bold">Tổng cộng:</span>
+                            <span class="fs-4 text-danger fw-bold">{{ number_format($total, 0, ',', '.') }} đ</span>
+                        </div>
+                    </div>
+                </div>
             </div>
-
-            <div class="mb-3">
-                <label for="address">Địa chỉ</label>
-                <input type="text"
-                       name="address"
-                       id="address"
-                       class="form-control"
-                       value="{{ old('address') }}">
-            </div>
-
-            <button type="submit" class="btn btn-primary">
-                Đặt hàng
-            </button>
-        </form>
+        </div>
     @endif
+</div>
 @endsection

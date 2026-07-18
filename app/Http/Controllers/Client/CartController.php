@@ -76,11 +76,87 @@ class CartController extends Controller
             ->route('cart.checkout');
     }
 
-    public function checkout()
+    public function updateAjax(Request $request)
     {
         $cart = Session::get('cart', []);
+        $id = $request->id;
+        $quantity = (int) $request->quantity;
 
-        return view('client.cart.checkout', compact('cart'));
+        if (isset($cart[$id])) {
+            if ($quantity > 0) {
+                $cart[$id]['quantity'] = $quantity;
+            } else {
+                unset($cart[$id]);
+            }
+            Session::put('cart', $cart);
+        }
+
+        $total = collect($cart)->sum(function ($item) {
+            return $item['price'] * $item['quantity'];
+        });
+
+        return response()->json([
+            'success' => true,
+            'item_total' => isset($cart[$id]) ? number_format($cart[$id]['price'] * $cart[$id]['quantity'], 0, ',', '.') . ' đ' : '0 đ',
+            'cart_total' => number_format($total, 0, ',', '.') . ' đ',
+            'cart_count' => collect($cart)->sum('quantity'),
+        ]);
+    }
+
+    public function removeAjax(Request $request)
+    {
+        $cart = Session::get('cart', []);
+        $ids = $request->ids;
+
+        if (is_array($ids)) {
+            foreach ($ids as $id) {
+                if (isset($cart[$id])) {
+                    unset($cart[$id]);
+                }
+            }
+        } else {
+            $id = $ids;
+            if (isset($cart[$id])) {
+                unset($cart[$id]);
+            }
+        }
+        
+        Session::put('cart', $cart);
+
+        $total = collect($cart)->sum(function ($item) {
+            return $item['price'] * $item['quantity'];
+        });
+
+        return response()->json([
+            'success' => true,
+            'cart_total' => number_format($total, 0, ',', '.') . ' đ',
+            'cart_count' => collect($cart)->sum('quantity'),
+        ]);
+    }
+
+    public function checkout(Request $request)
+    {
+        $cart = Session::get('cart', []);
+        $selectedIds = $request->selected_items;
+        
+        $checkoutCart = [];
+        if (!empty($selectedIds) && is_array($selectedIds)) {
+            foreach ($selectedIds as $id) {
+                if (isset($cart[$id])) {
+                    $checkoutCart[$id] = $cart[$id];
+                }
+            }
+        } else {
+            $checkoutCart = $cart; // fallback to all items if none specified
+        }
+        
+        if (empty($checkoutCart)) {
+            return redirect()->route('cart.index')->with('error', 'Không có sản phẩm nào để thanh toán');
+        }
+
+        Session::put('checkout_cart', $checkoutCart);
+
+        return view('client.cart.checkout', compact('checkoutCart'));
     }
 
     public function postCheckout(Request $request)
@@ -101,9 +177,9 @@ class CartController extends Controller
             ]
         );
 
-        $cart = Session::get('cart', []);
+        $checkoutCart = Session::get('checkout_cart', []);
 
-        if (empty($cart)) {
+        if (empty($checkoutCart)) {
             return redirect()
                 ->route('cart.index')
                 ->with('error', 'Giỏ hàng đang trống');
@@ -117,7 +193,7 @@ class CartController extends Controller
 
         $total = 0;
 
-        foreach ($cart as $item) {
+        foreach ($checkoutCart as $item) {
             $total += $item['price'] * $item['quantity'];
         }
 
@@ -127,7 +203,9 @@ class CartController extends Controller
             'status' => 0,
         ]);
 
-        foreach ($cart as $item) {
+        $cart = Session::get('cart', []);
+
+        foreach ($checkoutCart as $id => $item) {
             OrderItem::create([
                 'order_id' => $order->id,
                 'product_id' => $item['productid'],
@@ -135,9 +213,15 @@ class CartController extends Controller
                 'quantity' => $item['quantity'],
                 'total' => $item['price'] * $item['quantity'],
             ]);
+
+            // Remove from main cart
+            if (isset($cart[$id])) {
+                unset($cart[$id]);
+            }
         }
 
-        Session::forget('cart');
+        Session::put('cart', $cart);
+        Session::forget('checkout_cart');
 
         return redirect()
             ->route('home')

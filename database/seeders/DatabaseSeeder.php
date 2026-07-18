@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
             BrandSeeder::class,
             UserSeeder::class,
             ProductSeeder::class,
+            PostSeeder::class,
         ]);
     }
 }

@@ -10,14 +10,23 @@ use App\Http\Controllers\Admin\BrandController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\PostController;
-
+use App\Http\Controllers\Admin\CustomerController;
+use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Client\HomeController;
 use App\Http\Controllers\Client\ProductController as ClientProductController;
 use App\Http\Controllers\Client\CartController;
+use App\Http\Controllers\Client\PageController;
+use App\Http\Controllers\Client\PostController as ClientPostController;
 
 // CLIENT ROUTES
 Route::get('/', [HomeController::class, 'index'])
     ->name('home');
+
+Route::get('/chinh-sach/{slug}', [PageController::class, 'show'])->name('page.show');
+Route::get('/huong-dan/{slug}', [PageController::class, 'show']); // map both to same method
+
+Route::get('/posts', [ClientPostController::class, 'index'])->name('posts.index');
+Route::get('/posts/{slug}', [ClientPostController::class, 'show'])->name('posts.show');
 
 Route::get('/product/{slug}', [ClientProductController::class, 'show'])
     ->name('products.show');
@@ -38,6 +47,12 @@ Route::post('/cart/add/{id}', [CartController::class, 'add'])
     ->name('cart.add');
 Route::post('/cart/buy-now/{id}', [CartController::class, 'buyNow'])
     ->name('cart.buyNow');
+
+Route::post('/cart/update', [CartController::class, 'updateAjax'])
+    ->name('cart.updateAjax');
+
+Route::post('/cart/remove', [CartController::class, 'removeAjax'])
+    ->name('cart.removeAjax');
 
 Route::get('/checkout', [CartController::class, 'checkout'])
     ->name('cart.checkout');
@@ -115,6 +130,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
                 ->name('products.images.destroy');
 
             Route::resource('posts', PostController::class);
+            Route::resource('customers', CustomerController::class);
+            Route::resource('orders', OrderController::class);
         });
     });
 });

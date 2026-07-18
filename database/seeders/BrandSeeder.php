@@ -10,16 +10,22 @@ class BrandSeeder extends Seeder
 {
     public function run(): void
     {
-        for ($i = 1; $i <= 30; $i++) {
+        $lipstickBrands = [
+            "MAC Cosmetics", "3CE (3 Concept Eyes)", "Dior", "Chanel", "Yves Saint Laurent (YSL)", 
+            "Tom Ford", "Gucci", "Shu Uemura", "Charlotte Tilbury", "NARS", 
+            "Giorgio Armani", "Givenchy", "Lancôme", "Estée Lauder", "Clinique", 
+            "Maybelline", "L'Oréal Paris", "Revlon", "NYX Professional Makeup", "Bbia", 
+            "Black Rouge", "Romand", "Merzy", "Innisfree", "The Face Shop", 
+            "Etude House", "Peripera", "Fenty Beauty", "Rare Beauty", "Huda Beauty"
+        ];
 
-            $name = fake()->unique()->company();
-
+        foreach ($lipstickBrands as $index => $name) {
             DB::table('brands')->insert([
                 'brandname' => $name,
                 'slug' => Str::slug($name),
-                'status' => fake()->numberBetween(0, 1),
-                'sort_order' => $i,
-                'description' => fake()->sentence(20),
+                'status' => 1,
+                'sort_order' => $index + 1,
+                'description' => "Thương hiệu son môi " . $name . " nổi tiếng toàn cầu, mang đến cho bạn những thỏi son chất lượng, bảng màu đa dạng và thiết kế sang trọng.",
                 'created_at' => now(),
                 'updated_at' => now()
             ]);

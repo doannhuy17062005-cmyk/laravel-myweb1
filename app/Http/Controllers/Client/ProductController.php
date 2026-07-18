@@ -12,7 +12,8 @@ class ProductController extends Controller
 {
     public function show($slug)
     {
-        $product = Product::where('slug', $slug)
+        $product = Product::with('images')
+            ->where('slug', $slug)
             ->where('status', 1)
             ->firstOrFail();
 
@@ -74,6 +75,10 @@ class ProductController extends Controller
             ->where('productname', 'like', '%' . $q . '%')
             ->orderBy('id', 'desc')
             ->paginate(8);
+
+        if ($request->ajax()) {
+            return response()->json($products->items());
+        }
 
         return view('client.product.search', compact('products', 'q'));
     }

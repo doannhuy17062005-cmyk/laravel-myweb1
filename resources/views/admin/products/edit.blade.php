@@ -169,7 +169,7 @@
 
                 <div class="mb-3">
                     <label class="form-label">Mô tả sản phẩm</label>
-                    <textarea name="description" rows="4" class="form-control">{{ old('description', $product->description) }}</textarea>
+                    <textarea id="summernote" name="description" rows="4" class="form-control">{{ old('description', $product->description) }}</textarea>
                 </div>
             </div>
         </div>
@@ -206,4 +206,16 @@
         document.getElementById('slug').value = text;
     });
 </script>
+
+@push('scripts')
+<script>
+    $(document).ready(function() {
+        $('#summernote').summernote({
+            height: 300,
+            placeholder: 'Nhập mô tả chi tiết sản phẩm...',
+            tabsize: 2
+        });
+    });
+</script>
+@endpush
 @endsection

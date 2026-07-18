@@ -1,3 +1,9 @@
-<footer class="bg-dark text-white text-center p-3 admin-footer">
-    Admin Footer
-</footer>
+@if(!empty($categories))
+    @foreach($categories as $category)
+        <li>
+            <a href="{{ route('category.product', $category->id) }}">
+                {{ $category->name }}
+            </a>
+        </li>
+    @endforeach
+@endif
