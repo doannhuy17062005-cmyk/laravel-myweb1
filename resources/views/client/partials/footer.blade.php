@@ -1,3 +1,7 @@
+@php
+    $policies = \App\Models\Page::where('status', 1)->where('type', 'policy')->get();
+    $guides = \App\Models\Page::where('status', 1)->where('type', 'guide')->get();
+@endphp
 <footer class="footer mt-5 bg-dark text-white pt-5 pb-3">
     <div class="container">
         <div class="row">
@@ -13,10 +17,9 @@
             <div class="col-md-3 mb-4">
                 <h5 class="mb-3 text-uppercase fw-bold border-bottom border-secondary pb-2">Chính Sách</h5>
                 <ul class="list-unstyled">
-                    <li class="mb-2"><a href="{{ route('page.show', 'chinh-sach-giao-hang') }}" class="text-white text-decoration-none">Chính sách giao hàng</a></li>
-                    <li class="mb-2"><a href="{{ route('page.show', 'doi-tra-hoan-tien') }}" class="text-white text-decoration-none">Đổi trả & Hoàn tiền</a></li>
-                    <li class="mb-2"><a href="{{ route('page.show', 'bao-hanh-chinh-hang') }}" class="text-white text-decoration-none">Bảo hành chính hãng</a></li>
-                    <li class="mb-2"><a href="{{ route('page.show', 'phuong-thuc-thanh-toan') }}" class="text-white text-decoration-none">Phương thức thanh toán</a></li>
+                    @foreach($policies as $policy)
+                        <li class="mb-2"><a href="{{ route('page.show', $policy->slug) }}" class="text-white text-decoration-none">{{ $policy->title }}</a></li>
+                    @endforeach
                 </ul>
             </div>
 
@@ -24,10 +27,9 @@
             <div class="col-md-3 mb-4">
                 <h5 class="mb-3 text-uppercase fw-bold border-bottom border-secondary pb-2">Hướng Dẫn</h5>
                 <ul class="list-unstyled">
-                    <li class="mb-2"><a href="{{ route('page.show', 'huong-dan-mua-hang') }}" class="text-white text-decoration-none">Hướng dẫn mua hàng</a></li>
-                    <li class="mb-2"><a href="{{ route('page.show', 'cach-chon-mau-son') }}" class="text-white text-decoration-none">Cách chọn màu son</a></li>
-                    <li class="mb-2"><a href="{{ route('page.show', 'huong-dan-bao-quan') }}" class="text-white text-decoration-none">Hướng dẫn bảo quản</a></li>
-                    <li class="mb-2"><a href="{{ route('page.show', 'dieu-khoan-su-dung') }}" class="text-white text-decoration-none">Điều khoản sử dụng</a></li>
+                    @foreach($guides as $guide)
+                        <li class="mb-2"><a href="{{ route('page.show', $guide->slug) }}" class="text-white text-decoration-none">{{ $guide->title }}</a></li>
+                    @endforeach
                 </ul>
             </div>
 

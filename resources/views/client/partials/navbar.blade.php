@@ -14,6 +14,9 @@
 
         <div class="collapse navbar-collapse show">
             <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link fw-bold" href="{{ route('shop.index') }}">Cửa hàng</a>
+                </li>
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
                         Loại sản phẩm
@@ -31,10 +34,6 @@
                     </ul>
                 </li>
 
-                <li class="nav-item">
-                    <a class="nav-link" href="{{ route('posts.index') }}">Bài viết</a>
-                </li>
-
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
                         Thương hiệu
@@ -50,6 +49,10 @@
                             </li>
                         @endforeach
                     </ul>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ route('posts.index') }}">Bài viết</a>
                 </li>
             </ul>
         </div>

@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Client\HomeController;
 use App\Http\Controllers\Client\ProductController as ClientProductController;
 use App\Http\Controllers\Client\CartController;
@@ -21,6 +22,9 @@ use App\Http\Controllers\Client\PostController as ClientPostController;
 // CLIENT ROUTES
 Route::get('/', [HomeController::class, 'index'])
     ->name('home');
+
+Route::get('/cua-hang', [ClientProductController::class, 'index'])
+    ->name('shop.index');
 
 Route::get('/chinh-sach/{slug}', [PageController::class, 'show'])->name('page.show');
 Route::get('/huong-dan/{slug}', [PageController::class, 'show']); // map both to same method
@@ -132,6 +136,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::resource('posts', PostController::class);
             Route::resource('customers', CustomerController::class);
             Route::resource('orders', OrderController::class);
+            Route::resource('pages', AdminPageController::class);
         });
     });
 });

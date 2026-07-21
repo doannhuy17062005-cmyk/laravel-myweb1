@@ -45,5 +45,10 @@
                 <i class="bi bi-file-earmark-text"></i> Bài viết
             </a>
         </li>
+        <li class="nav-item">
+            <a class="nav-link text-white" href="{{ route('admin.pages.index') }}">
+                <i class="bi bi-file-earmark-medical"></i> Hướng dẫn & Chính sách
+            </a>
+        </li>
     </ul>
 </div>

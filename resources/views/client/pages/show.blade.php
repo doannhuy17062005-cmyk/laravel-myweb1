@@ -14,8 +14,8 @@
     <h2 class="mb-4 text-uppercase border-bottom pb-2">{{ $title }}</h2>
 
     <div class="page-content" style="min-height: 400px; line-height: 1.8;">
-        @if(view()->exists("client.pages.content.{$slug}"))
-            @include("client.pages.content.{$slug}")
+        @if($page->content)
+            {!! $page->content !!}
         @else
             <p>Nội dung đang được cập nhật cho trang <strong>{{ $title }}</strong>...</p>
             <p>Cảm ơn quý khách đã quan tâm đến chính sách và hướng dẫn của Lip Beauty. Vui lòng quay lại sau để xem thông tin chi tiết.</p>
