@@ -129,7 +129,7 @@
                     <label class="form-label d-block">Trạng thái</label>
 
                     <input type="radio" class="btn-check" name="status" id="active" value="1"
-                        {{ old('status') == '1' ? 'checked' : '' }}>
+                        {{ old('status', '1') == '1' ? 'checked' : '' }}>
                     <label class="btn btn-outline-success" for="active">Hiển thị</label>
 
                     <input type="radio" class="btn-check" name="status" id="inactive" value="0"
@@ -169,6 +169,26 @@
             .replace(/\s+/g, '-');
 
         document.getElementById('slug').value = text;
+    });
+
+    document.querySelectorAll('.img-input').forEach(function(input) {
+        input.addEventListener('change', function(e) {
+            let previewContainer = this.nextElementSibling;
+            previewContainer.innerHTML = ''; // Clear previous preview
+            if (this.files) {
+                for (let i = 0; i < this.files.length; i++) {
+                    let reader = new FileReader();
+                    reader.onload = function(e) {
+                        let img = document.createElement('img');
+                        img.src = e.target.result;
+                        img.width = 120;
+                        img.classList.add('img-thumbnail', 'me-2', 'mb-2');
+                        previewContainer.appendChild(img);
+                    }
+                    reader.readAsDataURL(this.files[i]);
+                }
+            }
+        });
     });
 </script>
 

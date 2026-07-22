@@ -37,7 +37,7 @@ class ProductController extends Controller
 
     public function create()
     {
-        $categories = Category::select('cateid', 'catename')->get();
+        $categories = Category::select('cateid', 'catename', 'slug')->get();
         $brands = Brand::select('id', 'brandname')->get();
 
         return view('admin.products.create', compact('categories', 'brands'));
@@ -112,7 +112,7 @@ class ProductController extends Controller
     {
         $product = Product::with('images')->findOrFail($id);
 
-        $categories = Category::select('cateid', 'catename')->get();
+        $categories = Category::select('cateid', 'catename', 'slug')->get();
 
         $brands = Brand::select('id', 'brandname')->get();
 

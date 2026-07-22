@@ -18,13 +18,15 @@ class DashboardController extends Controller
         $totalRevenue = Order::where('status', 3)->sum('total'); // 3 = Đã giao
 
         $recentOrders = Order::with('customer')->orderBy('id', 'desc')->take(5)->get();
+        $recentProducts = Product::orderBy('id', 'desc')->take(5)->get();
 
         return view('admin.dashboard', compact(
             'totalProducts',
             'totalUsers',
             'totalOrders',
             'totalRevenue',
-            'recentOrders'
+            'recentOrders',
+            'recentProducts'
         ));
     }
 }

@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\PageController as AdminPageController;
+use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Client\HomeController;
 use App\Http\Controllers\Client\ProductController as ClientProductController;
 use App\Http\Controllers\Client\CartController;
@@ -137,6 +138,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::resource('customers', CustomerController::class);
             Route::resource('orders', OrderController::class);
             Route::resource('pages', AdminPageController::class);
+            Route::resource('banners', BannerController::class);
         });
     });
 });

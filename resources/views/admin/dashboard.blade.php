@@ -77,7 +77,7 @@
 </div>
 
 <div class="row">
-    <div class="col-md-12">
+    <div class="col-md-7">
         <div class="card shadow">
             <div class="card-header bg-dark text-white">
                 <i class="bi bi-list-check"></i> 5 Đơn Hàng Mới Nhất
@@ -114,6 +114,44 @@
                         @empty
                         <tr>
                             <td colspan="5" class="text-center">Chưa có đơn hàng nào</td>
+                        </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-5">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-box"></i> 5 Sản Phẩm Mới Nhất
+            </div>
+            <div class="card-body">
+                <table class="table table-bordered table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Hình ảnh</th>
+                            <th>Tên sản phẩm</th>
+                            <th>Giá bán</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($recentProducts as $product)
+                        <tr>
+                            <td class="text-center">
+                                @if($product->image)
+                                    <img src="{{ asset('storage/products/' . $product->image) }}" width="50" alt="{{ $product->productname }}" class="img-thumbnail">
+                                @else
+                                    <img src="{{ asset('images/default.png') }}" width="50" class="img-thumbnail">
+                                @endif
+                            </td>
+                            <td>{{ $product->productname }}</td>
+                            <td>{{ number_format($product->price, 0, ',', '.') }} đ</td>
+                        </tr>
+                        @empty
+                        <tr>
+                            <td colspan="3" class="text-center">Chưa có sản phẩm nào</td>
                         </tr>
                         @endforelse
                     </tbody>

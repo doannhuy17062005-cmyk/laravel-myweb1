@@ -81,15 +81,15 @@
                                 width="100"
                                 class="img-thumbnail">
 
-                            <button type="submit"
-                                form="delete-image-{{ $image->id }}"
+                            <button type="button"
                                 class="btn btn-danger btn-sm mt-1"
-                                onclick="return confirm('Bạn có chắc muốn xóa hình ảnh phụ này không?')">
+                                onclick="if(confirm('Bạn có chắc muốn xóa hình ảnh phụ này không?')) document.getElementById('delete-image-{{ $image->id }}').submit();">
                                 <i class="bi bi-trash"></i>
                             </button>
                         </div>
                         @endforeach
                     </div>
+                    <div class="new-img-preview mt-2"></div>
 
                     @error('imgs')
                     <span class="text-danger">{{ $message }}</span>
@@ -204,6 +204,34 @@
             .replace(/\s+/g, '-');
 
         document.getElementById('slug').value = text;
+    });
+
+    document.querySelectorAll('.img-input').forEach(function(input) {
+        input.addEventListener('change', function(e) {
+            // Find the closest new-img-preview, if exists. Else use the next element.
+            let previewContainer = this.parentElement.querySelector('.new-img-preview') || this.nextElementSibling;
+            
+            // If it's the main image (doesn't have new-img-preview), we just clear the old one
+            if(!this.parentElement.querySelector('.new-img-preview')) {
+                previewContainer.innerHTML = ''; 
+            } else {
+                previewContainer.innerHTML = ''; // Clear only the NEW preview container for multiple
+            }
+
+            if (this.files) {
+                for (let i = 0; i < this.files.length; i++) {
+                    let reader = new FileReader();
+                    reader.onload = function(e) {
+                        let img = document.createElement('img');
+                        img.src = e.target.result;
+                        img.width = 120;
+                        img.classList.add('img-thumbnail', 'me-2', 'mb-2');
+                        previewContainer.appendChild(img);
+                    }
+                    reader.readAsDataURL(this.files[i]);
+                }
+            }
+        });
     });
 </script>
 

@@ -185,11 +185,13 @@ class CartController extends Controller
                 ->with('error', 'Giỏ hàng đang trống');
         }
 
-        $customer = Customer::create([
-            'fullname' => $request->fullname,
-            'phone' => $request->phone,
-            'address' => $request->address,
-        ]);
+        $customer = Customer::firstOrCreate(
+            ['phone' => $request->phone],
+            [
+                'fullname' => $request->fullname,
+                'address' => $request->address,
+            ]
+        );
 
         $total = 0;
 
@@ -224,7 +226,7 @@ class CartController extends Controller
         Session::forget('checkout_cart');
 
         return redirect()
-            ->route('home')
-            ->with('success', 'Đặt hàng thành công');
+            ->route('cart.checkout')
+            ->with('success', 'Đặt hàng thành công!');
     }
 }

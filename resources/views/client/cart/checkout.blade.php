@@ -16,7 +16,14 @@
         </div>
     @endif
 
-    @if (empty($checkoutCart))
+    @if (session('success'))
+        <div class="text-center py-5">
+            <i class="bi bi-check-circle text-success" style="font-size: 5rem;"></i>
+            <h3 class="mt-3 text-success">Đặt hàng thành công!</h3>
+            <p>Cảm ơn bạn đã mua sắm tại cửa hàng chúng tôi. Đơn hàng của bạn đang được xử lý.</p>
+            <a href="{{ route('home') }}" class="btn btn-primary mt-3"><i class="bi bi-arrow-left"></i> Tiếp tục mua sắm</a>
+        </div>
+    @elseif (empty($checkoutCart))
         <div class="alert alert-warning">
             Không có sản phẩm nào để thanh toán
         </div>

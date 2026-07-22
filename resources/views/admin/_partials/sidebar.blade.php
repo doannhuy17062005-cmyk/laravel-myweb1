@@ -46,6 +46,11 @@
             </a>
         </li>
         <li class="nav-item">
+            <a class="nav-link text-white" href="{{ route('admin.banners.index') }}">
+                <i class="bi bi-images"></i> Quản lý Banner
+            </a>
+        </li>
+        <li class="nav-item">
             <a class="nav-link text-white" href="{{ route('admin.pages.index') }}">
                 <i class="bi bi-file-earmark-medical"></i> Hướng dẫn & Chính sách
             </a>

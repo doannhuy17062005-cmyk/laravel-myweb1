@@ -19,7 +19,6 @@
         <tr>
             <th>STT</th>
             <th>Mã người dùng</th>
-            <th>Ảnh</th>
             <th>Họ tên</th>
             <th>Tên đăng nhập</th>
             <th>Email</th>
@@ -35,10 +34,6 @@
             <td>{{ $loop->iteration }}</td>
 
             <td>{{ $item->id }}</td>
-
-            <td>
-                <img src="{{ asset('images/default.png') }}" width="60">
-            </td>
 
             <td>{{ $item->fullname }}</td>
 
