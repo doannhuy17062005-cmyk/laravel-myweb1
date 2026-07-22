@@ -19,26 +19,38 @@ class ProductController extends Controller
         return view('client.product.index', compact('products'));
     }
 
+    public function newProducts()
+    {
+        $products = Product::where('status', 1)
+            ->orderBy('id', 'desc')
+            ->paginate(12);
+
+        $pageTitle = 'Sản phẩm mới nhất';
+
+        return view('client.product.category', compact('products', 'pageTitle'));
+    }
+
     public function show($slug)
     {
-        $product = Product::with('images')
-            ->where('slug', $slug)
+        $product = Product::select(
+            'id', 'cateid', 'brandid', 'productname', 'slug', 'price', 'pricediscount', 'image', 'description'
+        )
+        ->with([
+            'category:cateid,catename',
+            'brand:id,brandname',
+            'images:id,product_id,image'
+        ])
+        ->where('slug', $slug)
+        ->firstOrFail();
+
+        $relatedProducts = Product::where('cateid', $product->cateid)
+            ->where('id', '<>', $product->id)
             ->where('status', 1)
-            ->firstOrFail();
-
-        $category = Category::where('cateid', $product->cateid)->first();
-
-        $brand = Brand::where('id', $product->brandid)->first();
-
-        $relatedProducts = Product::where('status', 1)
-            ->where('id', '!=', $product->id)
-            ->where(function ($query) use ($product) {
-                $query->where('cateid', $product->cateid)
-                    ->orWhere('brandid', $product->brandid);
-            })
-            ->orderBy('id', 'desc')
-            ->limit(4)
+            ->take(4)
             ->get();
+
+        $category = $product->category;
+        $brand = $product->brand;
 
         return view('client.product.show', compact(
             'product',
@@ -48,32 +60,46 @@ class ProductController extends Controller
         ));
     }
 
-    public function category($slug)
+    public function category($slug, $limit = 12)
     {
-        $category = Category::where('slug', $slug)
-            ->where('status', 1)
-            ->firstOrFail();
+        $products = Product::select(
+            'products.id',
+            'products.productname',
+            'products.slug',
+            'products.price',
+            'products.pricediscount',
+            'products.image',
+            'categories.catename'
+        )
+        ->join('categories', 'products.cateid', '=', 'categories.cateid')
+        ->where('categories.slug', $slug)
+        ->where('products.status', 1)
+        ->paginate($limit);
 
-        $products = Product::where('cateid', $category->cateid)
-            ->where('status', 1)
-            ->orderBy('id', 'desc')
-            ->paginate(8);
+        $pageTitle = $products->isNotEmpty() ? $products->first()->catename : 'Danh mục';
 
-        return view('client.product.category', compact('category', 'products'));
+        return view('client.product.category', compact('products', 'pageTitle'));
     }
 
-    public function brand($slug)
+    public function brand($slug, $limit = 12)
     {
-        $brand = Brand::where('slug', $slug)
-            ->where('status', 1)
-            ->firstOrFail();
+        $products = Product::select(
+            'products.id',
+            'products.productname',
+            'products.slug',
+            'products.price',
+            'products.pricediscount',
+            'products.image',
+            'brands.brandname'
+        )
+        ->join('brands', 'products.brandid', '=', 'brands.id')
+        ->where('brands.slug', $slug)
+        ->where('products.status', 1)
+        ->paginate($limit);
 
-        $products = Product::where('brandid', $brand->id)
-            ->where('status', 1)
-            ->orderBy('id', 'desc')
-            ->paginate(8);
+        $pageTitle = $products->isNotEmpty() ? $products->first()->brandname : 'Thương hiệu';
 
-        return view('client.product.brand', compact('brand', 'products'));
+        return view('client.product.brand', compact('products', 'pageTitle'));
     }
 
     public function search(Request $request)

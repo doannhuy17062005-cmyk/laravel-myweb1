@@ -147,7 +147,7 @@
                     quantity: quantity
                 },
                 success: function(response) {
-                    if (response.success) {
+                    if (response.status) {
                         Swal.fire({
                             icon: 'success',
                             title: 'Thành công!',
@@ -158,7 +158,7 @@
                         // Update cart count if exists in navbar
                         let cartCount = document.getElementById('cart-count');
                         if (cartCount) {
-                            cartCount.innerText = response.cart_count;
+                            cartCount.innerText = response.cartCount;
                         }
                     }
                 },

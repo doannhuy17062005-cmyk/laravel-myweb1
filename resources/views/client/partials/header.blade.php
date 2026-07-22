@@ -26,13 +26,39 @@
             </div>
         </div>
 
-        <a href="{{ route('cart.index') }}" class="btn btn-outline-danger position-relative rounded-pill px-4">
-            <i class="bi bi-cart3 fs-5 me-1"></i> Giỏ hàng
-            <span id="cart-count" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-light">
-                {{ $cartCount }}
-                <span class="visually-hidden">sản phẩm</span>
-            </span>
-        </a>
+        <div class="d-flex align-items-center gap-3">
+            @if(Auth::guard('customer')->check())
+                <div class="dropdown">
+                    <a href="#" class="text-decoration-none text-dark dropdown-toggle fw-bold" data-bs-toggle="dropdown">
+                        <i class="bi bi-person-circle fs-5 text-theme-pink me-1"></i> Xin chào, {{ Auth::guard('customer')->user()->fullname }}
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2">
+                        <li><a class="dropdown-item" href="{{ route('client.orders') }}">Đơn hàng của tôi</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form action="{{ route('client.logout') }}" method="POST">
+                                @csrf
+                                <button class="dropdown-item text-danger" type="submit"><i class="bi bi-box-arrow-right me-2"></i>Đăng xuất</button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            @else
+                <div class="text-end">
+                    <a href="{{ route('client.login') }}" class="text-decoration-none text-dark fw-bold hover-theme-pink">Đăng nhập</a>
+                    <span class="text-muted mx-1">|</span>
+                    <a href="{{ route('client.register') }}" class="text-decoration-none text-dark fw-bold hover-theme-pink">Đăng ký</a>
+                </div>
+            @endif
+
+            <a href="{{ route('cart.index') }}" class="btn btn-outline-danger position-relative rounded-pill px-4">
+                <i class="bi bi-cart3 fs-5 me-1"></i> Giỏ hàng
+                <span id="cart-count" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-light">
+                    {{ $cartCount }}
+                    <span class="visually-hidden">sản phẩm</span>
+                </span>
+            </a>
+        </div>
     </div>
 </div>
 
@@ -96,6 +122,9 @@
 <style>
     .hover-bg-light:hover {
         background-color: #f8f9fa;
+    }
+    .hover-theme-pink:hover {
+        color: var(--theme-pink) !important;
     }
 </style>
 @endpush

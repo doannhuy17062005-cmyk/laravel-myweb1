@@ -19,7 +19,7 @@ class CartController extends Controller
         return view('client.cart.index', compact('cart'));
     }
 
-    private function addToCart($id, $quantity = 1)
+    private function addToCartLogic($id, $quantity = 1)
     {
         $product = Product::where('status', 1)->findOrFail($id);
 
@@ -47,17 +47,17 @@ class CartController extends Controller
         return $cart;
     }
 
-    public function add(Request $request, $id)
+    public function addToCart(Request $request, $id)
     {
-        $quantity = $request->quantity ?? 1;
+        $quantity = max(1, (int) ($request->quantity ?? 1));
 
-        $cart = $this->addToCart($id, (int) $quantity);
+        $cart = $this->addToCartLogic($id, $quantity);
 
         if ($request->expectsJson()) {
             return response()->json([
-                'success' => true,
-                'message' => 'Thêm vào giỏ hàng thành công',
-                'cart_count' => collect($cart)->sum('quantity'),
+                'status' => true,
+                'message' => 'Đã thêm sản phẩm vào giỏ hàng.',
+                'cartCount' => collect($cart)->sum('quantity'),
             ]);
         }
 
@@ -68,19 +68,19 @@ class CartController extends Controller
 
     public function buyNow(Request $request, $id)
     {
-        $quantity = $request->quantity ?? 1;
+        $quantity = max(1, (int) ($request->quantity ?? 1));
 
-        $this->addToCart($id, (int) $quantity);
+        $this->addToCartLogic($id, $quantity);
 
         return redirect()
-            ->route('cart.checkout');
+            ->route('cart.checkout', ['selected_items' => [$id]]);
     }
 
     public function updateAjax(Request $request)
     {
         $cart = Session::get('cart', []);
         $id = $request->id;
-        $quantity = (int) $request->quantity;
+        $quantity = max(1, (int) $request->quantity);
 
         if (isset($cart[$id])) {
             if ($quantity > 0) {
@@ -96,28 +96,33 @@ class CartController extends Controller
         });
 
         return response()->json([
-            'success' => true,
+            'status' => true,
             'item_total' => isset($cart[$id]) ? number_format($cart[$id]['price'] * $cart[$id]['quantity'], 0, ',', '.') . ' đ' : '0 đ',
             'cart_total' => number_format($total, 0, ',', '.') . ' đ',
-            'cart_count' => collect($cart)->sum('quantity'),
+            'cartCount' => collect($cart)->sum('quantity'),
         ]);
     }
 
-    public function removeAjax(Request $request)
+    public function removeCart(Request $request, $id = null)
     {
         $cart = Session::get('cart', []);
-        $ids = $request->ids;
+        
+        if ($id) {
+            $ids = [$id];
+        } else {
+            $ids = $request->ids;
+        }
 
         if (is_array($ids)) {
-            foreach ($ids as $id) {
-                if (isset($cart[$id])) {
-                    unset($cart[$id]);
+            foreach ($ids as $remId) {
+                if (isset($cart[$remId])) {
+                    unset($cart[$remId]);
                 }
             }
         } else {
-            $id = $ids;
-            if (isset($cart[$id])) {
-                unset($cart[$id]);
+            $remId = $ids;
+            if (isset($cart[$remId])) {
+                unset($cart[$remId]);
             }
         }
         
@@ -128,9 +133,11 @@ class CartController extends Controller
         });
 
         return response()->json([
-            'success' => true,
-            'cart_total' => number_format($total, 0, ',', '.') . ' đ',
-            'cart_count' => collect($cart)->sum('quantity'),
+            'status' => true,
+            'message' => 'Đã xóa sản phẩm.',
+            'cartCount' => collect($cart)->sum('quantity'),
+            'total' => number_format($total, 0, ',', '.') . ' đ',
+            'isEmpty' => empty($cart)
         ]);
     }
 
@@ -185,13 +192,19 @@ class CartController extends Controller
                 ->with('error', 'Giỏ hàng đang trống');
         }
 
-        $customer = Customer::firstOrCreate(
-            ['phone' => $request->phone],
-            [
+        $customer = Customer::where('phone', $request->phone)->first();
+        $customerid = null;
+        if (empty($customer)) {
+            $cus_afterinsert = Customer::create([
                 'fullname' => $request->fullname,
+                'phone' => $request->phone,
                 'address' => $request->address,
-            ]
-        );
+                'email' => $request->email ?? ''
+            ]);
+            $customerid = $cus_afterinsert->id;
+        } else {
+            $customerid = $customer->id;
+        }
 
         $total = 0;
 
@@ -200,7 +213,7 @@ class CartController extends Controller
         }
 
         $order = Order::create([
-            'customer_id' => $customer->id,
+            'customer_id' => $customerid,
             'total' => $total,
             'status' => 0,
         ]);

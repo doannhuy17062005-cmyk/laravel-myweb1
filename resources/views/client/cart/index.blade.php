@@ -127,11 +127,11 @@
                     type: 'POST',
                     data: { id: id, quantity: qty },
                     success: function(res) {
-                        if(res.success) {
+                        if(res.status) {
                             $('#item-total-' + id).text(res.item_total);
                             recalculateTotal();
                             let cartCount = document.getElementById('cart-count');
-                            if (cartCount) cartCount.innerText = res.cart_count;
+                            if (cartCount) cartCount.innerText = res.cartCount;
                         }
                     }
                 });
@@ -144,7 +144,7 @@
                     type: 'POST',
                     data: { ids: ids },
                     success: function(res) {
-                        if(res.success) {
+                        if(res.status) {
                             if(Array.isArray(ids)) {
                                 ids.forEach(id => $('#cart-item-' + id).remove());
                             } else {
@@ -152,7 +152,7 @@
                             }
                             recalculateTotal();
                             let cartCount = document.getElementById('cart-count');
-                            if (cartCount) cartCount.innerText = res.cart_count;
+                            if (cartCount) cartCount.innerText = res.cartCount;
                             
                             if($('.item-check').length === 0) {
                                 location.reload(); // Reload to show empty cart message

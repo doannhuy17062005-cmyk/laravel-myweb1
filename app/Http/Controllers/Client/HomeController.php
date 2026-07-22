@@ -11,23 +11,37 @@ class HomeController extends Controller
 {
     public function index()
     {
-        $latestProducts = Product::where('status', 1)
-            ->orderBy('id', 'desc')
-            ->limit(20)
+        // Sản phẩm mới nhất (lấy 8 sản phẩm mới nhất)
+        $newProducts = Product::where('status', 1)
+            ->select(
+                'id',
+                'productname',
+                'price',
+                'pricediscount',
+                'image',
+                'status', 'slug'
+            )
+            ->orderByDesc('created_at')
+            ->take(8)
             ->get();
 
-        $discountProducts = Product::where('status', 1)
+        // Sản phẩm giảm giá (lấy 8 sản phẩm mới nhất)
+        $saleProducts = Product::where('status', 1)
+            ->select(
+                'id',
+                'productname',
+                'price',
+                'pricediscount',
+                'image',
+                'status', 'slug'
+            )
             ->where('pricediscount', '>', 0)
-            ->orderBy('id', 'desc')
-            ->limit(8)
+            ->orderByDesc('created_at')
+            ->take(8)
             ->get();
-
-        // 2. Truy vấn lấy danh mục (có thể tuỳ chỉnh lại điều kiện where nếu muốn)
-        $categories = Category::all(); 
 
         $banners = Banner::where('status', 1)->get();
 
-        // 3. Truyền thêm 'categories' vào view
-        return view('client.home.index', compact('latestProducts', 'discountProducts', 'categories', 'banners'));
+        return view('client.home.index', compact('newProducts', 'saleProducts', 'banners'));
     }
 }

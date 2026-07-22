@@ -1,9 +1,11 @@
 @extends('client.layouts.app')
 
-@section('title', $category->catename)
+@section('title', isset($pageTitle) ? $pageTitle : 'Danh mục sản phẩm')
 
 @section('content')
-    <h2 class="mb-3">Danh mục: {{ $category->catename }}</h2>
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+        <h2 class="text-uppercase mb-0">{{ isset($pageTitle) ? $pageTitle : 'Danh mục sản phẩm' }}</h2>
+    </div>
 
     <div class="row">
         @foreach ($products as $product)

@@ -47,26 +47,23 @@
     @endforeach
 </div>
 
-<h2 class="section-title text-center mb-4"><span class="bg-white px-3 border border-dark rounded shadow-sm">SON MÔI MỚI NHẤT</span></h2>
+<div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+    <h2 class="section-title mb-0"><span class="bg-white px-3 border border-dark rounded shadow-sm">SON MÔI MỚI NHẤT</span></h2>
+    <a href="{{ route('products.new') }}" class="btn btn-outline-danger btn-sm rounded-pill px-3">Xem tất cả <i class="bi bi-chevron-right"></i></a>
+</div>
 
 <div class="row">
-    @foreach ($latestProducts as $product)
+    @foreach ($newProducts as $product)
     <div class="col-md-3 mb-4">
         <x-client.product-card :product="$product" />
     </div>
     @endforeach
 </div>
 
-<div class="text-center mb-5">
-    <a href="{{ route('shop.index') }}" class="btn btn-outline-danger px-4 py-2 rounded-pill fw-bold">
-        Xem tất cả sản phẩm mới nhất <i class="bi bi-arrow-right"></i>
-    </a>
-</div>
-
 <h2 class="section-title text-center mt-5 mb-4"><span class="bg-white px-3 border border-dark rounded shadow-sm">SON MÔI ĐANG GIẢM GIÁ</span></h2>
 
 <div class="row">
-    @foreach ($discountProducts as $product)
+    @foreach ($saleProducts as $product)
     <div class="col-md-3 mb-4">
         <x-client.product-card :product="$product" />
     </div>

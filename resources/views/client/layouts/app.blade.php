@@ -21,9 +21,55 @@
     <!-- SweetAlert2 -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.32/dist/sweetalert2.min.css">
     
-    <!-- Custom CSS via Vite -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     
+    <style>
+        /* Pink Theme Overrides */
+        :root {
+            --theme-pink: #ff6b81; /* Fresh pink */
+            --theme-pink-hover: #ff4757;
+        }
+        
+        .text-theme-pink {
+            color: var(--theme-pink) !important;
+        }
+        
+        .bg-theme-pink {
+            background-color: var(--theme-pink) !important;
+        }
+        
+        .btn-theme-pink {
+            background-color: var(--theme-pink);
+            color: #fff;
+            border: none;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-theme-pink:hover {
+            background-color: var(--theme-pink-hover);
+            color: #fff;
+        }
+
+        /* Override danger to pink for a softer look */
+        .text-danger {
+            color: var(--theme-pink) !important;
+        }
+        .bg-danger {
+            background-color: var(--theme-pink) !important;
+        }
+        .btn-danger {
+            background-color: var(--theme-pink);
+            border-color: var(--theme-pink);
+        }
+        .btn-danger:hover {
+            background-color: var(--theme-pink-hover);
+            border-color: var(--theme-pink-hover);
+        }
+        .badge.bg-danger {
+            background-color: var(--theme-pink) !important;
+        }
+    </style>
+
     @stack('styles')
 </head>
 

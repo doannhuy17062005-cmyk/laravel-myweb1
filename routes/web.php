@@ -19,6 +19,7 @@ use App\Http\Controllers\Client\ProductController as ClientProductController;
 use App\Http\Controllers\Client\CartController;
 use App\Http\Controllers\Client\PageController;
 use App\Http\Controllers\Client\PostController as ClientPostController;
+use App\Http\Controllers\Client\AuthController as ClientAuthController;
 
 // CLIENT ROUTES
 Route::get('/', [HomeController::class, 'index'])
@@ -26,6 +27,12 @@ Route::get('/', [HomeController::class, 'index'])
 
 Route::get('/cua-hang', [ClientProductController::class, 'index'])
     ->name('shop.index');
+
+Route::get('/login', [ClientAuthController::class, 'showLogin'])->name('client.login');
+Route::post('/login', [ClientAuthController::class, 'postLogin'])->name('client.login.post');
+Route::get('/register', [ClientAuthController::class, 'showRegister'])->name('client.register');
+Route::post('/register', [ClientAuthController::class, 'postRegister'])->name('client.register.post');
+Route::post('/logout', [ClientAuthController::class, 'logout'])->name('client.logout');
 
 Route::get('/chinh-sach/{slug}', [PageController::class, 'show'])->name('page.show');
 Route::get('/huong-dan/{slug}', [PageController::class, 'show']); // map both to same method
@@ -36,6 +43,9 @@ Route::get('/posts/{slug}', [ClientPostController::class, 'show'])->name('posts.
 Route::get('/product/{slug}', [ClientProductController::class, 'show'])
     ->name('products.show');
 
+Route::get('/san-pham-moi', [ClientProductController::class, 'newProducts'])
+    ->name('products.new');
+
 Route::get('/category/{slug}', [ClientProductController::class, 'category'])
     ->name('products.category');
 
@@ -45,26 +55,29 @@ Route::get('/brand/{slug}', [ClientProductController::class, 'brand'])
 Route::get('/search', [ClientProductController::class, 'search'])
     ->name('products.search');
 
-Route::get('/cart', [CartController::class, 'index'])
-    ->name('cart.index');
+Route::get('/gio-hang', [CartController::class, 'index'])->name('cart.index');
+Route::get('/cart/show', [CartController::class, 'index'])->name('cart.show');
+Route::post('/cart/add/{id}', [CartController::class, 'addToCart'])->name('cart.add');
+Route::delete('/cart/remove/{id?}', [CartController::class, 'removeCart'])->name('cart.remove');
+Route::post('/gio-hang/buy-now/{id}', [CartController::class, 'buyNow'])->name('cart.buyNow');
+Route::post('/gio-hang/update-ajax', [CartController::class, 'updateAjax'])->name('cart.updateAjax');
+Route::post('/gio-hang/remove-ajax', [CartController::class, 'removeCart'])->name('cart.removeAjax');
+Route::get('/thanh-toan', [CartController::class, 'checkout'])->name('cart.checkout');
+Route::post('/thanh-toan', [CartController::class, 'postCheckout'])->name('cart.postCheckout');
+Route::post('/cart/checkout', [CartController::class, 'postCheckout'])->name('cart.checkout.lab');
 
-Route::post('/cart/add/{id}', [CartController::class, 'add'])
-    ->name('cart.add');
-Route::post('/cart/buy-now/{id}', [CartController::class, 'buyNow'])
-    ->name('cart.buyNow');
 
-Route::post('/cart/update', [CartController::class, 'updateAjax'])
-    ->name('cart.updateAjax');
+// Client Auth Routes
+Route::get('/login', [\App\Http\Controllers\Client\AuthController::class, 'login'])->name('client.login');
+Route::post('/login', [\App\Http\Controllers\Client\AuthController::class, 'postLogin'])->name('client.login.post');
+Route::get('/register', [\App\Http\Controllers\Client\AuthController::class, 'register'])->name('client.register');
+Route::post('/register', [\App\Http\Controllers\Client\AuthController::class, 'postRegister'])->name('client.register.post');
+Route::post('/logout', [\App\Http\Controllers\Client\AuthController::class, 'logout'])->name('client.logout');
 
-Route::post('/cart/remove', [CartController::class, 'removeAjax'])
-    ->name('cart.removeAjax');
-
-Route::get('/checkout', [CartController::class, 'checkout'])
-    ->name('cart.checkout');
-
-Route::post('/checkout', [CartController::class, 'postCheckout'])
-    ->name('cart.postCheckout');
-
+Route::middleware('auth:customer')->group(function () {
+    Route::get('/don-hang', [\App\Http\Controllers\Client\OrderController::class, 'index'])->name('client.orders');
+    Route::get('/don-hang/{id}', [\App\Http\Controllers\Client\OrderController::class, 'show'])->name('client.orders.show');
+});
 
 // DEMO ROUTES
 Route::get('/demo', [DemoController::class, 'index']);

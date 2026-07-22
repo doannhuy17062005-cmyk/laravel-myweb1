@@ -1,13 +1,3 @@
-@php
-    $menuCategories = \App\Models\Category::where('status', 1)
-        ->orderBy('catename')
-        ->get();
-
-    $menuBrands = \App\Models\Brand::where('status', 1)
-        ->orderBy('brandname')
-        ->get();
-@endphp
-
 <nav class="navbar navbar-expand-lg client-navbar">
     <div class="container">
         <a class="navbar-brand" href="{{ route('home') }}">Trang chủ</a>
@@ -23,7 +13,7 @@
                     </a>
 
                     <ul class="dropdown-menu">
-                        @foreach ($menuCategories as $category)
+                        @foreach ($categories as $category)
                             <li>
                                 <a class="dropdown-item"
                                    href="{{ route('products.category', $category->slug) }}">
@@ -40,7 +30,7 @@
                     </a>
 
                     <ul class="dropdown-menu">
-                        @foreach ($menuBrands as $brand)
+                        @foreach ($brands as $brand)
                             <li>
                                 <a class="dropdown-item"
                                    href="{{ route('products.brand', $brand->slug) }}">
