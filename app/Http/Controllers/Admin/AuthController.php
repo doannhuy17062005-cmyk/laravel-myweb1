@@ -52,8 +52,19 @@ class AuthController extends Controller
                 ->withInput();
         }
 
-        // Nếu tìm thấy người dùng thì kiểm tra mật khẩu
-        $check = Hash::check($request->password, $user->password);
+        // Kiểm tra nếu mật khẩu trong DB chưa được mã hóa Bcrypt (không bắt đầu bằng $2y$)
+        if (!str_starts_with($user->password ?? '', '$2y$')) {
+            $check = ($request->password === $user->password);
+            
+            // Tự động mã hóa và cập nhật mật khẩu vào DB nếu mật khẩu đúng
+            if ($check) {
+                $user->password = Hash::make($request->password);
+                $user->save();
+            }
+        } else {
+            // Nếu tìm thấy người dùng thì kiểm tra mật khẩu đã được mã hóa
+            $check = Hash::check($request->password, $user->password);
+        }
 
         // trường hợp mật khẩu không khớp
         if (!$check) {

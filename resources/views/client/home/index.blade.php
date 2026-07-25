@@ -47,9 +47,9 @@
     @endforeach
 </div>
 
-<div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
-    <h2 class="section-title mb-0"><span class="bg-white px-3 border border-dark rounded shadow-sm">SON MÔI MỚI NHẤT</span></h2>
-    <a href="{{ route('products.new') }}" class="btn btn-outline-danger btn-sm rounded-pill px-3">Xem tất cả <i class="bi bi-chevron-right"></i></a>
+<div class="position-relative d-flex justify-content-center align-items-center mb-4 border-bottom pb-3">
+    <h2 class="section-title mb-0 text-center"><span class="bg-white px-3 border border-dark rounded shadow-sm">SON MÔI MỚI NHẤT</span></h2>
+    <a href="{{ route('products.new') }}" class="btn btn-outline-danger btn-sm rounded-pill px-3 position-absolute end-0">Xem tất cả <i class="bi bi-chevron-right"></i></a>
 </div>
 
 <div class="row">

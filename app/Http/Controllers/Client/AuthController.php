@@ -129,4 +129,34 @@ class AuthController extends Controller
 
         return back()->with('success', 'Đã gửi mật khẩu mới. Bạn vui lòng kiểm tra email của bạn');
     }
+
+    public function changePassword()
+    {
+        return view('client.auth.changepassword');
+    }
+
+    public function updatePassword(Request $request)
+    {
+        $request->validate([
+            'old_password' => 'required',
+            'password' => 'required|min:6|confirmed',
+        ], [
+            'required' => ':attribute không được để trống',
+            'min' => ':attribute phải từ :min ký tự trở lên',
+            'confirmed' => ':attribute xác nhận không khớp',
+        ], [
+            'old_password' => 'Mật khẩu cũ',
+            'password' => 'Mật khẩu mới',
+        ]);
+
+        $customer = Auth::guard('customer')->user();
+
+        if (!Hash::check($request->old_password, $customer->password)) {
+            return back()->with('error', 'Mật khẩu cũ không đúng');
+        }
+
+        Customer::where('id', $customer->id)->update(['password' => Hash::make($request->password)]);
+
+        return back()->with('success', 'Đổi mật khẩu thành công');
+    }
 }

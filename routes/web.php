@@ -78,6 +78,10 @@ Route::match(['get', 'post'], '/logout', [\App\Http\Controllers\Client\AuthContr
 Route::middleware('auth:customer')->group(function () {
     Route::get('/don-hang', [\App\Http\Controllers\Client\OrderController::class, 'index'])->name('client.orders');
     Route::get('/don-hang/{id}', [\App\Http\Controllers\Client\OrderController::class, 'show'])->name('client.orders.show');
+    
+    Route::get('/doi-mat-khau', [\App\Http\Controllers\Client\AuthController::class, 'changePassword'])->name('client.password.change');
+    Route::put('/doi-mat-khau', [\App\Http\Controllers\Client\AuthController::class, 'updatePassword'])->name('client.password.update');
+    
     Route::get('/thong-bao', [\App\Http\Controllers\Client\OrderController::class, 'notifications'])->name('client.notifications');
 });
 
@@ -119,13 +123,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('/change-password', [AuthController::class, 'updatePassword'])
             ->name('password.update');
 
-        // role 1 và role 2 đều được xem danh sách sản phẩm
-        Route::get('products', [AdminProductController::class, 'index'])
-            ->name('products.index')
-            ->middleware('roles:1,2');
+        // role 1 và role 2 được quản lý hệ thống (nhân viên và admin)
+        Route::middleware('roles:1,2')->group(function () {
 
-        // role 1 được quản trị toàn hệ thống
-        Route::middleware('roles:1')->group(function () {
+            // Riêng phần Người dùng (users) chỉ có role 1 (admin) mới được phép
+            Route::middleware('roles:1')->group(function () {
+                Route::resource('users', UserController::class);
+            });
 
             // Hiển thị danh sách dữ liệu đã xóa mềm Soft Delete
             Route::get('trash/categories', [CategoryController::class, 'trash'])
@@ -141,10 +145,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
             Route::resource('categories', CategoryController::class);
             Route::resource('brands', BrandController::class);
-            Route::resource('users', UserController::class);
-
-            Route::resource('products', AdminProductController::class)
-                ->except(['index']);
+            
+            Route::resource('products', AdminProductController::class);
 
             Route::delete('products/images/{id}', [AdminProductController::class, 'destroyImage'])
                 ->name('products.images.destroy');
