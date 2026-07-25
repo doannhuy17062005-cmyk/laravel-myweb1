@@ -8,25 +8,29 @@
             <div class="col-md-5">
                 <!-- Main Image Slider -->
                 <div class="product-main-slider mb-3">
-                    @if ($product->image)
+                    @if ($product->image && file_exists(public_path('storage/products/' . $product->image)))
                         <div><img src="{{ asset('storage/products/' . $product->image) }}" class="img-fluid w-100 rounded"></div>
                     @else
                         <div><img src="{{ asset('images/default.png') }}" class="img-fluid w-100 rounded"></div>
                     @endif
                     @foreach($product->images as $img)
-                        <div><img src="{{ asset('storage/products/' . $img->image) }}" class="img-fluid w-100 rounded"></div>
+                        @if ($img->image && file_exists(public_path('storage/products/' . $img->image)))
+                            <div><img src="{{ asset('storage/products/' . $img->image) }}" class="img-fluid w-100 rounded"></div>
+                        @endif
                     @endforeach
                 </div>
                 
                 <!-- Thumbnails Slider -->
                 <div class="product-nav-slider">
-                    @if ($product->image)
+                    @if ($product->image && file_exists(public_path('storage/products/' . $product->image)))
                         <div class="px-1"><img src="{{ asset('storage/products/' . $product->image) }}" class="img-fluid w-100 rounded cursor-pointer" style="cursor: pointer;"></div>
                     @else
                         <div class="px-1"><img src="{{ asset('images/default.png') }}" class="img-fluid w-100 rounded cursor-pointer" style="cursor: pointer;"></div>
                     @endif
                     @foreach($product->images as $img)
-                        <div class="px-1"><img src="{{ asset('storage/products/' . $img->image) }}" class="img-fluid w-100 rounded cursor-pointer" style="cursor: pointer;"></div>
+                        @if ($img->image && file_exists(public_path('storage/products/' . $img->image)))
+                            <div class="px-1"><img src="{{ asset('storage/products/' . $img->image) }}" class="img-fluid w-100 rounded cursor-pointer" style="cursor: pointer;"></div>
+                        @endif
                     @endforeach
                 </div>
             </div>
@@ -70,32 +74,40 @@
                     </div>
                 </div>
 
-                <div class="mb-4">
-                    <label for="quantity" class="form-label fw-bold">Số lượng</label>
-                    <input type="number"
-                           name="quantity"
-                           id="quantity"
-                           class="form-control"
-                           style="width: 100px;"
-                           value="1"
-                           min="1">
+                <div class="mb-4 d-flex align-items-center gap-3">
+                    <div>
+                        <label for="quantity" class="form-label fw-bold mb-1">Số lượng</label>
+                        <input type="number"
+                               name="quantity"
+                               id="quantity"
+                               class="form-control"
+                               style="width: 100px;"
+                               value="1"
+                               min="1"
+                               data-stock="{{ $product->StockQuantity }}">
+                    </div>
+                    <div class="mt-4 text-muted">
+                        Kho: <span id="stock-display" class="fw-bold {{ $product->StockQuantity == 0 ? 'text-danger' : 'text-success' }}">{{ $product->StockQuantity }}</span> sản phẩm
+                    </div>
                 </div>
 
                 <div class="d-flex gap-2">
                     <form action="{{ route('cart.buyNow', $product->id) }}"
-                          method="POST">
+                          method="POST"
+                          onsubmit="return validateStockBeforeSubmit(this);">
                         @csrf
                         <input type="hidden" name="quantity" id="buy-quantity" value="1">
                         <button type="submit"
                                 class="btn btn-danger px-4 py-2"
-                                onclick="document.getElementById('buy-quantity').value = document.getElementById('quantity').value">
+                                {{ $product->StockQuantity == 0 ? 'disabled' : '' }}>
                             <i class="bi bi-cart-check"></i> Mua ngay
                         </button>
                     </form>
 
                     <button type="button"
                             class="btn btn-outline-danger px-4 py-2"
-                            onclick="addToCartAjax({{ $product->id }})">
+                            onclick="addToCartAjax({{ $product->id }})"
+                            {{ $product->StockQuantity == 0 ? 'disabled' : '' }}>
                         <i class="bi bi-cart-plus"></i> Thêm vào giỏ hàng
                     </button>
                 </div>
@@ -134,10 +146,54 @@
                 focusOnSelect: true,
                 arrows: true
             });
+            
+            // Limit input based on stock
+            $('#quantity').on('change keyup', function() {
+                let stock = parseInt($(this).data('stock'));
+                let val = parseInt($(this).val());
+                if (val > stock) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Thông báo!',
+                        text: 'Số lượng sản phẩm trong kho không đủ!',
+                    });
+                    $(this).val(stock);
+                }
+                if (val < 1 || isNaN(val)) {
+                    $(this).val(1);
+                }
+            });
         });
 
+        function validateStockBeforeSubmit(form) {
+            let quantity = parseInt(document.getElementById('quantity').value);
+            let stock = parseInt(document.getElementById('quantity').getAttribute('data-stock'));
+            
+            if (quantity > stock) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Lỗi!',
+                    text: 'Số lượng sản phẩm trong kho không đủ!',
+                });
+                return false;
+            }
+            
+            document.getElementById('buy-quantity').value = quantity;
+            return true;
+        }
+
         function addToCartAjax(productId) {
-            let quantity = document.getElementById('quantity').value;
+            let quantity = parseInt(document.getElementById('quantity').value);
+            let stock = parseInt(document.getElementById('quantity').getAttribute('data-stock'));
+
+            if (quantity > stock) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Lỗi!',
+                    text: 'Số lượng sản phẩm trong kho không đủ!',
+                });
+                return;
+            }
             
             $.ajax({
                 url: `/cart/add/${productId}`,

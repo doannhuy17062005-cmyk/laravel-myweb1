@@ -11,16 +11,16 @@
             <div>
                 @if($banner->link)
                     <a href="{{ $banner->link }}" target="_blank">
-                        <img src="{{ asset('storage/banners/' . $banner->image) }}" alt="{{ $banner->title }}" class="w-100 rounded">
+                        <img src="{{ asset('storage/banners/' . $banner->image) }}" alt="{{ $banner->title }}" class="w-100 rounded" style="max-height: 400px; object-fit: cover;">
                     </a>
                 @else
-                    <img src="{{ asset('storage/banners/' . $banner->image) }}" alt="{{ $banner->title }}" class="w-100 rounded">
+                    <img src="{{ asset('storage/banners/' . $banner->image) }}" alt="{{ $banner->title }}" class="w-100 rounded" style="max-height: 400px; object-fit: cover;">
                 @endif
             </div>
         @endforeach
     @else
-        <div><img src="https://picsum.photos/1200/400?random=1" alt="Banner Default 1" class="w-100 rounded"></div>
-        <div><img src="https://picsum.photos/1200/400?random=2" alt="Banner Default 2" class="w-100 rounded"></div>
+        <div><img src="https://picsum.photos/1200/400?random=1" alt="Banner Default 1" class="w-100 rounded" style="max-height: 400px; object-fit: cover;"></div>
+        <div><img src="https://picsum.photos/1200/400?random=2" alt="Banner Default 2" class="w-100 rounded" style="max-height: 400px; object-fit: cover;"></div>
     @endif
 </div>
 

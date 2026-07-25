@@ -61,8 +61,12 @@
                                         <input type="checkbox" class="form-check-input item-check" name="selected_items[]" value="{{ $id }}" checked>
                                     </td>
                                     <td class="text-center">
-                                        @if ($item['image'])
+                                        @if ($item['image'] && file_exists(public_path('storage/products/' . $item['image'])))
                                             <img src="{{ asset('storage/products/' . $item['image']) }}"
+                                                 width="70"
+                                                 class="img-thumbnail">
+                                        @else
+                                            <img src="{{ asset('images/default.png') }}"
                                                  width="70"
                                                  class="img-thumbnail">
                                         @endif

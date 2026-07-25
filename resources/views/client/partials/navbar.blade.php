@@ -44,6 +44,9 @@
                 <li class="nav-item">
                     <a class="nav-link" href="{{ route('posts.index') }}">Bài viết</a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link fw-bold text-warning" href="{{ route('contact.index') }}">Liên hệ</a>
+                </li>
             </ul>
         </div>
     </div>

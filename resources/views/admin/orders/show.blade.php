@@ -74,7 +74,7 @@
                 <tr>
                     <td>{{ $loop->iteration }}</td>
                     <td>
-                        @if($item->product && $item->product->image)
+                        @if($item->product && $item->product->image && file_exists(public_path('storage/products/' . $item->product->image)))
                             <img src="{{ asset('storage/products/' . $item->product->image) }}" width="60" alt="{{ $item->product->productname }}">
                         @else
                             <img src="{{ asset('images/default.png') }}" width="60">

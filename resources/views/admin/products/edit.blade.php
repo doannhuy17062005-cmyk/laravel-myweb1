@@ -152,6 +152,16 @@
                 </div>
 
                 <div class="mb-3">
+                    <label class="form-label">Số lượng tồn kho</label>
+                    <input type="number" name="StockQuantity" class="form-control"
+                        value="{{ old('StockQuantity', $product->StockQuantity) }}" min="0">
+                    
+                    @error('StockQuantity')
+                    <span class="text-danger">{{ $message }}</span>
+                    @enderror
+                </div>
+
+                <div class="mb-3">
                     <label class="form-label d-block">Trạng thái</label>
 
                     <input type="radio" class="btn-check" name="status" id="active" value="1"

@@ -20,6 +20,7 @@ use App\Http\Controllers\Client\CartController;
 use App\Http\Controllers\Client\PageController;
 use App\Http\Controllers\Client\PostController as ClientPostController;
 use App\Http\Controllers\Client\AuthController as ClientAuthController;
+use App\Http\Controllers\Client\ContactController as ClientContactController;
 
 // CLIENT ROUTES
 Route::get('/', [HomeController::class, 'index'])
@@ -28,17 +29,15 @@ Route::get('/', [HomeController::class, 'index'])
 Route::get('/cua-hang', [ClientProductController::class, 'index'])
     ->name('shop.index');
 
-Route::get('/login', [ClientAuthController::class, 'showLogin'])->name('client.login');
-Route::post('/login', [ClientAuthController::class, 'postLogin'])->name('client.login.post');
-Route::get('/register', [ClientAuthController::class, 'showRegister'])->name('client.register');
-Route::post('/register', [ClientAuthController::class, 'postRegister'])->name('client.register.post');
-Route::post('/logout', [ClientAuthController::class, 'logout'])->name('client.logout');
 
 Route::get('/chinh-sach/{slug}', [PageController::class, 'show'])->name('page.show');
 Route::get('/huong-dan/{slug}', [PageController::class, 'show']); // map both to same method
 
 Route::get('/posts', [ClientPostController::class, 'index'])->name('posts.index');
 Route::get('/posts/{slug}', [ClientPostController::class, 'show'])->name('posts.show');
+
+Route::get('/lien-he', [ClientContactController::class, 'index'])->name('contact.index');
+Route::post('/lien-he', [ClientContactController::class, 'store'])->name('contact.store');
 
 Route::get('/product/{slug}', [ClientProductController::class, 'show'])
     ->name('products.show');
@@ -70,13 +69,16 @@ Route::post('/cart/checkout', [CartController::class, 'postCheckout'])->name('ca
 // Client Auth Routes
 Route::get('/login', [\App\Http\Controllers\Client\AuthController::class, 'login'])->name('client.login');
 Route::post('/login', [\App\Http\Controllers\Client\AuthController::class, 'postLogin'])->name('client.login.post');
+Route::get('/forgotpass', [\App\Http\Controllers\Client\AuthController::class, 'forgotPassword'])->name('client.forgotpass');
+Route::post('/forgotpass', [\App\Http\Controllers\Client\AuthController::class, 'postForgotPassword'])->name('client.forgotpass.post');
 Route::get('/register', [\App\Http\Controllers\Client\AuthController::class, 'register'])->name('client.register');
 Route::post('/register', [\App\Http\Controllers\Client\AuthController::class, 'postRegister'])->name('client.register.post');
-Route::post('/logout', [\App\Http\Controllers\Client\AuthController::class, 'logout'])->name('client.logout');
+Route::match(['get', 'post'], '/logout', [\App\Http\Controllers\Client\AuthController::class, 'logout'])->name('client.logout');
 
 Route::middleware('auth:customer')->group(function () {
     Route::get('/don-hang', [\App\Http\Controllers\Client\OrderController::class, 'index'])->name('client.orders');
     Route::get('/don-hang/{id}', [\App\Http\Controllers\Client\OrderController::class, 'show'])->name('client.orders.show');
+    Route::get('/thong-bao', [\App\Http\Controllers\Client\OrderController::class, 'notifications'])->name('client.notifications');
 });
 
 // DEMO ROUTES
@@ -105,7 +107,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         ->name('forgotpass.post');
 
     Route::middleware('auth')->group(function () {
-        Route::post('/logout', [AuthController::class, 'logout'])
+        Route::match(['get', 'post'], '/logout', [AuthController::class, 'logout'])
             ->name('logout');
 
         Route::get('/dashboard', [DashboardController::class, 'index'])
@@ -152,6 +154,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::resource('orders', OrderController::class);
             Route::resource('pages', AdminPageController::class);
             Route::resource('banners', BannerController::class);
+
+            Route::get('contacts', [\App\Http\Controllers\Admin\ContactController::class, 'index'])->name('contacts.index');
+            Route::get('contacts/{id}', [\App\Http\Controllers\Admin\ContactController::class, 'show'])->name('contacts.show');
+            Route::post('contacts/{id}/reply', [\App\Http\Controllers\Admin\ContactController::class, 'reply'])->name('contacts.reply');
         });
     });
 });

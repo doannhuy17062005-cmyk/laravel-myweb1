@@ -24,6 +24,7 @@ class ProductController extends Controller
                 'id',
                 'productname',
                 'price',
+                'StockQuantity',
                 'image',
                 'status',
                 'cateid',
@@ -66,6 +67,7 @@ class ProductController extends Controller
                 'cateid' => $request->cateid,
                 'brandid' => $request->brandid,
                 'price' => $request->price,
+                'StockQuantity' => $request->StockQuantity ?? 0,
                 'pricediscount' => $request->pricediscount ?? 0,
                 'description' => $request->description,
                 'status' => $request->status,
@@ -151,6 +153,7 @@ class ProductController extends Controller
                 'cateid' => $request->cateid,
                 'brandid' => $request->brandid,
                 'price' => $request->price,
+                'StockQuantity' => $request->StockQuantity ?? 0,
                 'pricediscount' => $request->pricediscount ?? 0,
                 'description' => $request->description,
                 'status' => $request->status,
@@ -207,6 +210,36 @@ class ProductController extends Controller
         } catch (\Exception $e) {
             return back()
                 ->with('error', 'Xóa hình ảnh phụ thất bại');
+        }
+    }
+
+    public function destroy(string $id)
+    {
+        try {
+            $product = Product::with('images')->findOrFail($id);
+
+            // Xóa hình ảnh chính
+            if ($product->image) {
+                Storage::disk('public')->delete('products/' . $product->image);
+            }
+
+            // Xóa các hình ảnh phụ
+            foreach ($product->images as $image) {
+                if ($image->image) {
+                    Storage::disk('public')->delete('products/' . $image->image);
+                }
+            }
+
+            // Xóa bản ghi (cascade hoặc xóa thủ công)
+            $product->images()->delete();
+            $product->delete();
+
+            return redirect()
+                ->route('admin.products.index')
+                ->with('success', 'Xóa sản phẩm thành công');
+        } catch (\Exception $e) {
+            return back()
+                ->with('error', 'Lỗi xóa sản phẩm: ' . $e->getMessage());
         }
     }
 }

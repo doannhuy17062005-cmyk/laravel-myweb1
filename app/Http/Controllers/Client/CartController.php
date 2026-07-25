@@ -29,13 +29,20 @@ class CartController extends Controller
             ? $product->pricediscount
             : $product->price;
 
+        $currentQty = isset($cart[$id]) ? $cart[$id]['quantity'] : 0;
+        $newQty = $currentQty + $quantity;
+
+        if ($newQty > $product->StockQuantity) {
+            throw new \Exception('Số lượng sản phẩm trong kho không đủ!');
+        }
+
         if (isset($cart[$id])) {
-            $cart[$id]['quantity'] += $quantity;
+            $cart[$id]['quantity'] = $newQty;
         } else {
             $cart[$id] = [
                 'productid' => $product->id,
                 'proname' => $product->productname,
-                'quantity' => $quantity,
+                'quantity' => $newQty,
                 'price' => $price,
                 'image' => $product->image,
                 'slug' => $product->slug,
@@ -49,31 +56,43 @@ class CartController extends Controller
 
     public function addToCart(Request $request, $id)
     {
-        $quantity = max(1, (int) ($request->quantity ?? 1));
+        try {
+            $quantity = max(1, (int) ($request->quantity ?? 1));
+            $cart = $this->addToCartLogic($id, $quantity);
 
-        $cart = $this->addToCartLogic($id, $quantity);
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'status' => true,
+                    'message' => 'Đã thêm sản phẩm vào giỏ hàng.',
+                    'cartCount' => collect($cart)->sum('quantity'),
+                ]);
+            }
 
-        if ($request->expectsJson()) {
-            return response()->json([
-                'status' => true,
-                'message' => 'Đã thêm sản phẩm vào giỏ hàng.',
-                'cartCount' => collect($cart)->sum('quantity'),
-            ]);
+            return redirect()
+                ->route('cart.index')
+                ->with('success', 'Thêm vào giỏ hàng thành công');
+        } catch (\Exception $e) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'status' => false,
+                    'message' => $e->getMessage(),
+                ], 400);
+            }
+            return back()->with('error', $e->getMessage());
         }
-
-        return redirect()
-            ->route('cart.index')
-            ->with('success', 'Thêm vào giỏ hàng thành công');
     }
 
     public function buyNow(Request $request, $id)
     {
-        $quantity = max(1, (int) ($request->quantity ?? 1));
+        try {
+            $quantity = max(1, (int) ($request->quantity ?? 1));
+            $this->addToCartLogic($id, $quantity);
 
-        $this->addToCartLogic($id, $quantity);
-
-        return redirect()
-            ->route('cart.checkout', ['selected_items' => [$id]]);
+            return redirect()
+                ->route('cart.checkout', ['selected_items' => [$id]]);
+        } catch (\Exception $e) {
+            return back()->with('error', $e->getMessage());
+        }
     }
 
     public function updateAjax(Request $request)

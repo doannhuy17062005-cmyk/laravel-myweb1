@@ -17,6 +17,11 @@ return Application::configure(basePath: dirname(__DIR__))
             'auth' => Authenticate::class,
             'roles' => RoleMiddleware::class,
         ]);
+        
+        $middleware->validateCsrfTokens(except: [
+            'logout',
+            'admin/logout',
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

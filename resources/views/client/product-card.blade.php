@@ -2,7 +2,7 @@
 
 <div class="card product-card h-100">
     <a href="{{ route('products.show', $product->slug) }}">
-        @if ($product->image)
+        @if ($product->image && file_exists(public_path('storage/products/' . $product->image)))
             <img src="{{ asset('storage/products/' . $product->image) }}"
                  class="card-img-top product-img">
         @else

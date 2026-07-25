@@ -10,13 +10,61 @@ use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $products = Product::where('status', 1)
-            ->orderBy('id', 'desc')
-            ->paginate(12);
+        $categories = Category::where('status', 1)->get();
 
-        return view('client.product.index', compact('products'));
+        $newProducts = Product::where('status', 1)
+            ->orderBy('id', 'desc')
+            ->take(8)
+            ->get();
+
+        $discountProducts = Product::where('status', 1)
+            ->where('pricediscount', '>', 0)
+            ->whereColumn('pricediscount', '<', 'price')
+            ->orderBy('id', 'desc')
+            ->take(8)
+            ->get();
+
+        $query = Product::where('status', 1);
+
+        if ($request->has('category') && $request->category != '') {
+            $query->whereHas('category', function ($q) use ($request) {
+                $q->where('slug', $request->category);
+            });
+        }
+
+        if ($request->has('min_price') && $request->min_price != '') {
+            $query->where(function($q) use ($request) {
+                $q->where('pricediscount', '>=', $request->min_price)
+                  ->where('pricediscount', '>', 0)
+                  ->orWhere(function($sub) use ($request) {
+                      $sub->where('pricediscount', 0)
+                          ->where('price', '>=', $request->min_price);
+                  });
+            });
+        }
+
+        if ($request->has('max_price') && $request->max_price != '') {
+            $query->where(function($q) use ($request) {
+                $q->where(function($sub) use ($request) {
+                      $sub->where('pricediscount', '>', 0)
+                          ->where('pricediscount', '<=', $request->max_price);
+                  })
+                  ->orWhere(function($sub) use ($request) {
+                      $sub->where('pricediscount', 0)
+                          ->where('price', '<=', $request->max_price);
+                  });
+            });
+        }
+
+        $products = $query->orderBy('id', 'desc')->paginate(8)->withQueryString();
+
+        $currentCategory = $request->category;
+        $minPrice = $request->min_price;
+        $maxPrice = $request->max_price;
+
+        return view('client.product.index', compact('categories', 'newProducts', 'discountProducts', 'products', 'currentCategory', 'minPrice', 'maxPrice'));
     }
 
     public function newProducts()
@@ -33,7 +81,7 @@ class ProductController extends Controller
     public function show($slug)
     {
         $product = Product::select(
-            'id', 'cateid', 'brandid', 'productname', 'slug', 'price', 'pricediscount', 'image', 'description'
+            'id', 'cateid', 'brandid', 'productname', 'slug', 'price', 'pricediscount', 'image', 'description', 'StockQuantity'
         )
         ->with([
             'category:cateid,catename',
@@ -60,7 +108,7 @@ class ProductController extends Controller
         ));
     }
 
-    public function category($slug, $limit = 12)
+    public function category($slug, $limit = 8)
     {
         $products = Product::select(
             'products.id',
@@ -81,7 +129,7 @@ class ProductController extends Controller
         return view('client.product.category', compact('products', 'pageTitle'));
     }
 
-    public function brand($slug, $limit = 12)
+    public function brand($slug, $limit = 8)
     {
         $products = Product::select(
             'products.id',
@@ -105,16 +153,42 @@ class ProductController extends Controller
     public function search(Request $request)
     {
         $q = $request->q;
+        $minPrice = $request->min_price;
+        $maxPrice = $request->max_price;
 
-        $products = Product::where('status', 1)
-            ->where('productname', 'like', '%' . $q . '%')
-            ->orderBy('id', 'desc')
-            ->paginate(8);
+        $query = Product::where('status', 1)
+            ->where('productname', 'like', '%' . $q . '%');
+
+        if ($request->has('min_price') && $request->min_price != '') {
+            $query->where(function($qBuilder) use ($request) {
+                $qBuilder->where('pricediscount', '>=', $request->min_price)
+                  ->where('pricediscount', '>', 0)
+                  ->orWhere(function($sub) use ($request) {
+                      $sub->where('pricediscount', 0)
+                          ->where('price', '>=', $request->min_price);
+                  });
+            });
+        }
+
+        if ($request->has('max_price') && $request->max_price != '') {
+            $query->where(function($qBuilder) use ($request) {
+                $qBuilder->where(function($sub) use ($request) {
+                      $sub->where('pricediscount', '>', 0)
+                          ->where('pricediscount', '<=', $request->max_price);
+                  })
+                  ->orWhere(function($sub) use ($request) {
+                      $sub->where('pricediscount', 0)
+                          ->where('price', '<=', $request->max_price);
+                  });
+            });
+        }
+
+        $products = $query->orderBy('id', 'desc')->paginate(8)->withQueryString();
 
         if ($request->ajax()) {
             return response()->json($products->items());
         }
 
-        return view('client.product.search', compact('products', 'q'));
+        return view('client.product.search', compact('products', 'q', 'minPrice', 'maxPrice'));
     }
 }

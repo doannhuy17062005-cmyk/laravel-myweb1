@@ -7,7 +7,8 @@ use App\Models\Customer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 class AuthController extends Controller
 {
     public function login()
@@ -89,5 +90,43 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('home')->with('success', 'Đã đăng xuất.');
+    }
+
+    public function forgotPassword()
+    {
+        return view('client.auth.forgot');
+    }
+
+    public function postForgotPassword(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email',
+        ], [
+            'email.required' => 'Email không được để trống',
+            'email.email' => 'Email không đúng định dạng',
+        ]);
+
+        $customer = Customer::where('email', $request->email)->first();
+
+        if (!$customer) {
+            return back()->with('error', 'Email không tồn tại')->withInput();
+        }
+
+        $passrandom = Str::random(10);
+        $passencrypted = Hash::make($passrandom);
+
+        $customer->update([
+            'password' => $passencrypted,
+        ]);
+
+        Mail::send('emails.forgot_password', [
+            'customer' => $customer,
+            'password' => $passrandom
+        ], function ($message) use ($request) {
+            $message->to($request->email)
+                    ->subject('Đặt lại mật khẩu khách hàng - Lip Beauty');
+        });
+
+        return back()->with('success', 'Đã gửi mật khẩu mới. Bạn vui lòng kiểm tra email của bạn');
     }
 }

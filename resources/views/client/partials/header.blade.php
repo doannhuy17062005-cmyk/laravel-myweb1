@@ -34,6 +34,7 @@
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2">
                         <li><a class="dropdown-item" href="{{ route('client.orders') }}">Đơn hàng của tôi</a></li>
+                        <li><a class="dropdown-item" href="{{ route('client.notifications') }}">Thông báo</a></li>
                         <li><hr class="dropdown-divider"></li>
                         <li>
                             <form action="{{ route('client.logout') }}" method="POST">

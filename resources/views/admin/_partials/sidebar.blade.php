@@ -36,6 +36,11 @@
             </a>
         </li>
         <li class="nav-item">
+            <a class="nav-link text-white" href="{{ route('admin.contacts.index') }}">
+                <i class="bi bi-envelope"></i> Liên hệ
+            </a>
+        </li>
+        <li class="nav-item">
             <a class="nav-link text-white" href="{{ route('admin.users.index') }}">
                 <i class="bi bi-person-badge"></i> Người dùng
             </a>

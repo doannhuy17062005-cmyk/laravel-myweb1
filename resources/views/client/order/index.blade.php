@@ -56,5 +56,24 @@
                 {{ $orders->links('pagination::bootstrap-5') }}
             </div>
         @endif
+
+        @if(isset($notifications) && $notifications->isNotEmpty())
+            <div class="mt-5">
+                <h4 class="mb-3 text-uppercase text-theme-pink border-bottom pb-2">
+                    <i class="bi bi-bell-fill"></i> Thông báo từ quản trị viên
+                </h4>
+                @foreach($notifications as $notification)
+                    <div class="alert alert-warning border border-warning shadow-sm">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <strong><i class="bi bi-chat-square-quote"></i> Phản hồi liên hệ: {{ $notification->subject }}</strong>
+                            <small class="text-muted">{{ \Carbon\Carbon::parse($notification->replied_at)->format('d/m/Y H:i') }}</small>
+                        </div>
+                        <p class="mb-2"><strong>Bạn:</strong> {{ Str::limit($notification->message, 100) }}</p>
+                        <hr>
+                        <p class="mb-0 text-dark"><strong>Admin:</strong> {!! nl2br(e($notification->reply)) !!}</p>
+                    </div>
+                @endforeach
+            </div>
+        @endif
     </div>
 @endsection

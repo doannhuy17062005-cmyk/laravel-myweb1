@@ -18,6 +18,7 @@ class Product extends Model
         'cateid',
         'brandid',
         'price',
+        'StockQuantity',
         'pricediscount',
         'description',
         'status',

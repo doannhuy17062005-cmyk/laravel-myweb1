@@ -44,6 +44,8 @@ class ProductRequest extends FormRequest
 
             'price' => 'required|numeric|min:0',
 
+            'StockQuantity' => 'nullable|integer|min:0',
+
             'status' => 'required|in:0,1',
 
             'cateid' => 'required',

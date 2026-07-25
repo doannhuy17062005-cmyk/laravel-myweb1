@@ -42,11 +42,6 @@
                     <a href="#" class="text-white fs-4"><i class="bi bi-tiktok"></i></a>
                     <a href="#" class="text-white fs-4"><i class="bi bi-youtube"></i></a>
                 </div>
-                <p class="mb-1">Đăng ký nhận tin khuyến mãi:</p>
-                <div class="input-group">
-                    <input type="email" class="form-control" placeholder="Email của bạn">
-                    <button class="btn btn-danger" type="button">Gửi</button>
-                </div>
             </div>
         </div>
 

@@ -68,6 +68,27 @@
         .badge.bg-danger {
             background-color: var(--theme-pink) !important;
         }
+
+        /* Pagination Pink Theme */
+        .pagination {
+            --bs-pagination-color: var(--theme-pink);
+            --bs-pagination-active-bg: var(--theme-pink);
+            --bs-pagination-active-border-color: var(--theme-pink);
+            --bs-pagination-hover-color: var(--theme-pink-hover);
+        }
+        .page-link {
+            color: var(--theme-pink);
+        }
+        .page-link:hover {
+            color: var(--theme-pink-hover);
+            background-color: #fff0f5;
+            border-color: #dee2e6;
+        }
+        .page-item.active .page-link {
+            background-color: var(--theme-pink);
+            border-color: var(--theme-pink);
+            color: white;
+        }
     </style>
 
     @stack('styles')

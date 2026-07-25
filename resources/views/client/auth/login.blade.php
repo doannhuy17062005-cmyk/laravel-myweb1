@@ -44,6 +44,9 @@
         </button>
 
         <div class="text-center mt-3">
+            <a href="{{ route('client.forgotpass') }}" class="forgot-link d-block mb-2">
+                Quên mật khẩu?
+            </a>
             <a href="{{ route('client.register') }}" class="forgot-link d-block">
                 Chưa có tài khoản? Đăng ký ngay
             </a>

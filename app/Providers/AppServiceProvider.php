@@ -35,7 +35,6 @@ class AppServiceProvider extends ServiceProvider
                      return Category::select('cateid', 'catename', 'slug', 'image')
                          ->where('status', 1)
                          ->orderBy('catename')
-                         ->take(10)
                          ->get();
                  }
              );
@@ -47,7 +46,6 @@ class AppServiceProvider extends ServiceProvider
                      return Brand::select('id', 'brandname', 'slug')
                          ->where('status', 1)
                          ->orderBy('brandname')
-                         ->take(10)
                          ->get();
                  }
              );

@@ -23,6 +23,7 @@
             <th>Loại</th>
             <th>Thương hiệu</th>
             <th>Giá</th>
+            <th>Tồn kho</th>
             <th>Ảnh</th>
             <th>Trạng thái</th>
             <th>Thao tác</th>
@@ -45,7 +46,11 @@
             </td>
 
             <td>
-                @if($item->image)
+                {{ $item->StockQuantity }}
+            </td>
+
+            <td>
+                @if($item->image && file_exists(public_path('storage/products/' . $item->image)))
                 <img src="{{ asset('storage/products/' . $item->image) }}"
                     width="80"
                     class="img-thumbnail">
